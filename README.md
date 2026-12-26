@@ -19,7 +19,7 @@ This README documents the full project: features, setup, environment variables, 
 |---|---|
 | ![Owner Dashboard](docs/screenshots/owner-dashboard-v2.png) | ![Owner Admin Detail](docs/screenshots/owner-admin-detail-v2.png) |
 
-### Application Screens
+### Client Screens
 
 | Screen 1 | Screen 2 |
 |---|---|
