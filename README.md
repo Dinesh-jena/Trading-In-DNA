@@ -17,21 +17,21 @@ This README documents the full project: features, setup, environment variables, 
 
 | Owner Dashboard | Admin Detail View |
 |---|---|
-| ![Owner Dashboard](docs/screenshots/owner-dashboard.png) | ![Owner Admin Detail](docs/screenshots/owner-admin-detail.png) |
+| ![Owner Dashboard](docs/screenshots/owner-dashboard-v2.png) | ![Owner Admin Detail](docs/screenshots/owner-admin-detail-v2.png) |
 
 ### Application Screens
 
 | Screen 1 | Screen 2 |
 |---|---|
-| ![App Screenshot 1](docs/screenshots/app-screenshot-1.png) | ![App Screenshot 2](docs/screenshots/app-screenshot-2.png) |
+| ![App Screenshot 1](docs/screenshots/app-screen-1-v2.png) | ![App Screenshot 2](docs/screenshots/app-screen-2-v2.png) |
 
 | Screen 3 | Screen 4 |
 |---|---|
-| ![App Screenshot 3](docs/screenshots/app-screenshot-3.png) | ![App Screenshot 4](docs/screenshots/app-screenshot-4.png) |
+| ![App Screenshot 3](docs/screenshots/app-screen-3-v2.png) | ![App Screenshot 4](docs/screenshots/app-screen-4-v2.png) |
 
 | Screen 5 | Screen 6 |
 |---|---|
-| ![App Screenshot 5](docs/screenshots/app-screenshot-5.png) | ![App Screenshot 6](docs/screenshots/app-screenshot-6.png) |
+| ![App Screenshot 5](docs/screenshots/app-screen-5-v2.png) | ![App Screenshot 6](docs/screenshots/app-screen-6-v2.png) |
 
 ---
 
