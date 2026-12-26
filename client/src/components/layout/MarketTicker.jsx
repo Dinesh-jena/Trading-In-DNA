@@ -61,7 +61,7 @@ export default function MarketTicker() {
       <div className="h-10 flex items-center overflow-hidden">
         <div className="shrink-0 px-3 sm:px-4 h-full flex items-center gap-2 border-r border-line bg-[#0b0f15] z-10">
           <span className={`w-2 h-2 rounded-full ${status === "OPEN" ? "bg-emerald-400 animate-pulse" : "bg-zinc-500"}`} />
-          <span className="text-[10px] tracking-[0.18em] uppercase text-black/60">Market {status}</span>
+          <span className="text-[10px] tracking-[0.18em] uppercase text-zinc-400">Market {status}</span>
         </div>
         <div className="relative flex-1 overflow-hidden">
           <div className="ticker-track flex items-center gap-8 whitespace-nowrap px-4 min-w-max">
@@ -69,8 +69,8 @@ export default function MarketTicker() {
               const positive = Number(it.change) >= 0;
               return (
                 <div key={`${it.key}-${idx}`} className="flex items-center gap-2 text-xs">
-                  <span className="text-black/70 font-medium">{it.label}</span>
-                  <span className="text-black tabular-nums">{Number(it.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
+                  <span className="text-zinc-300 font-medium">{it.label}</span>
+                  <span className="text-white tabular-nums">{Number(it.price).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</span>
                   <span className={`${positive ? "text-emerald-400" : "text-rose-400"} tabular-nums`}>
                     {positive ? "▲" : "▼"} {Math.abs(Number(it.change || 0)).toFixed(2)} ({Math.abs(Number(it.changePercent || 0)).toFixed(2)}%)
                   </span>
@@ -80,10 +80,10 @@ export default function MarketTicker() {
           </div>
         </div>
         <div
-          className="hidden md:flex shrink-0 px-3 h-full items-center gap-2 border-l border-line text-[10px] text-black/50"
+          className="hidden md:flex shrink-0 px-3 h-full items-center gap-2 border-l border-line text-[10px] text-zinc-500"
           title={`${source || mode} | Quote: ${istDate(quoteTime)} ${istTime(quoteTime)} IST | Polled: ${istTime(updatedAt)} IST`}
         >
-          <span className={`px-1.5 py-0.5 rounded border ${mode === "yahoo_live" || mode === "nse_live" || mode === "provider_upstox" || mode === "provider_angelone" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-zinc-600 text-black/60 bg-black/5"}`}>
+          <span className={`px-1.5 py-0.5 rounded border ${mode === "yahoo_live" || mode === "nse_live" || mode === "provider_upstox" || mode === "provider_angelone" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-zinc-600 text-zinc-400 bg-white/5"}`}>
             {mode === "provider_angelone" ? "ANGEL ONE LIVE" : mode === "provider_upstox" ? "UPSTOX LIVE" : mode === "nse_live" ? "NSE LIVE*" : mode === "yahoo_live" ? "LIVE FEED*" : mode === "mock" ? "DEMO" : mode.toUpperCase()}
           </span>
           <span className="tabular-nums">Quote {istTime(quoteTime)} IST</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+ï»¿import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import TradingViewNifty from "../../components/signals/TradingViewNifty";
 import { formatDateTime, formatPoints } from "../../utils/format";
@@ -9,7 +9,7 @@ const BIASES = ["BULLISH", "BEARISH", "SIDEWAYS", "NO_TRADE"];
 function errorText(e) {
   const msg = e?.response?.data?.message || e?.message || "Request failed";
   if (e?.response?.status === 403) {
-    return `${msg} — Apna client session logout karke /admin/login se admin password se login karo.`;
+    return `${msg} â€” Apna client session logout karke /admin/login se admin password se login karo.`;
   }
   return msg;
 }
@@ -126,9 +126,9 @@ export default function AdminSignalControl() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs tracking-[0.22em] uppercase text-black/50">Admin Panel</p>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-black">Live Market Control & Signal Panel</h1>
-        <p className="mt-1 text-sm text-black/60">Set market bias, publish Nifty signals, close trades, and upload proof for clients.</p>
+        <p className="text-xs tracking-[0.22em] uppercase text-zinc-500">Admin Panel</p>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-white">Live Market Control & Signal Panel</h1>
+        <p className="mt-1 text-sm text-zinc-400">Set market bias, publish Nifty signals, close trades, and upload proof for clients.</p>
       </div>
 
       {err && <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">{err}</div>}
@@ -137,8 +137,8 @@ export default function AdminSignalControl() {
       <div className="grid xl:grid-cols-[1.2fr_0.8fr] gap-6">
         <TradingViewNifty symbol="NSE:NIFTY" />
         <div className="card-pad">
-          <h2 className="text-base font-semibold text-black mb-1">Market Direction Control</h2>
-          <p className="text-xs text-black/50 mb-4">Broadcasts in real time to all clients.</p>
+          <h2 className="text-base font-semibold text-white mb-1">Market Direction Control</h2>
+          <p className="text-xs text-zinc-500 mb-4">Broadcasts in real time to all clients.</p>
           <form onSubmit={submitBias} className="space-y-3">
             <div>
               <label className="label">Bias</label>
@@ -153,16 +153,16 @@ export default function AdminSignalControl() {
             <button disabled={savingBias} className="btn-primary w-full">{savingBias ? "Updating..." : "Update Bias & Broadcast"}</button>
           </form>
           <div className="mt-4 p-3 rounded-lg bg-panel2 border border-line/70 text-sm">
-            <div className="text-black/50 text-xs uppercase tracking-[0.14em]">Current</div>
-            <div className="mt-1 text-black font-medium">{bias?.bias?.replace("_", " ") || "NO TRADE"}</div>
-            {bias?.note && <div className="mt-1 text-black/60 text-xs">{bias.note}</div>}
+            <div className="text-zinc-500 text-xs uppercase tracking-[0.14em]">Current</div>
+            <div className="mt-1 text-white font-medium">{bias?.bias?.replace("_", " ") || "NO TRADE"}</div>
+            {bias?.note && <div className="mt-1 text-zinc-400 text-xs">{bias.note}</div>}
           </div>
         </div>
       </div>
 
       <div className="grid xl:grid-cols-[1fr_1fr] gap-6">
         <div className="card-pad">
-          <h2 className="text-base font-semibold text-black mb-4">Publish New Trade Signal</h2>
+          <h2 className="text-base font-semibold text-white mb-4">Publish New Trade Signal</h2>
           <form onSubmit={publishSignal} className="grid sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2"><label className="label">Option Contract</label><input className="input" name="contract" value={form.contract} onChange={onForm} placeholder="NIFTY 20 JUN 24500 CE" required /></div>
             <div><label className="label">Index</label><select className="select" name="indexName" value={form.indexName} onChange={onForm}><option>NIFTY</option><option>BANKNIFTY</option><option>FINNIFTY</option><option>SENSEX</option></select></div>
@@ -180,36 +180,36 @@ export default function AdminSignalControl() {
         </div>
 
         <div className="card-pad">
-          <h2 className="text-base font-semibold text-black mb-4">Performance Summary</h2>
+          <h2 className="text-base font-semibold text-white mb-4">Performance Summary</h2>
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Total Trades</div><div className="mt-1 text-xl font-semibold text-black">{p.totalTrades}</div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Win / Loss %</div><div className="mt-1 text-lg font-semibold"><span className="text-emerald-400">{p.winRate}%</span> <span className="text-black/50">/</span> <span className="text-rose-400">{p.lossRate}%</span></div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Win Points</div><div className="mt-1 text-xl font-semibold text-emerald-400">+{p.totalWinPoints}</div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Loss Points</div><div className="mt-1 text-xl font-semibold text-rose-400">-{p.totalLossPoints}</div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70 col-span-2"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Net Nifty F&O Points</div><div className={`mt-1 text-2xl font-bold ${p.netPoints >= 0 ? "text-emerald-400" : "text-rose-400"}`}>{formatPoints(p.netPoints)}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Total Trades</div><div className="mt-1 text-xl font-semibold text-white">{p.totalTrades}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Win / Loss %</div><div className="mt-1 text-lg font-semibold"><span className="text-emerald-400">{p.winRate}%</span> <span className="text-zinc-500">/</span> <span className="text-rose-400">{p.lossRate}%</span></div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Win Points</div><div className="mt-1 text-xl font-semibold text-emerald-400">+{p.totalWinPoints}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Loss Points</div><div className="mt-1 text-xl font-semibold text-rose-400">-{p.totalLossPoints}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70 col-span-2"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Net Nifty F&O Points</div><div className={`mt-1 text-2xl font-bold ${p.netPoints >= 0 ? "text-emerald-400" : "text-rose-400"}`}>{formatPoints(p.netPoints)}</div></div>
           </div>
         </div>
       </div>
 
       <div className="card">
         <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-          <h2 className="text-base font-semibold text-black">Active Trades (Manage)</h2>
-          <span className="text-xs text-black/50">{overview.active.length} active</span>
+          <h2 className="text-base font-semibold text-white">Active Trades (Manage)</h2>
+          <span className="text-xs text-zinc-500">{overview.active.length} active</span>
         </div>
         <div className="p-4 space-y-4">
-          {loading ? <div className="text-sm text-black/60">Loading...</div> : overview.active.length === 0 ? <div className="text-sm text-black/50">No active signals.</div> : overview.active.map((s) => {
+          {loading ? <div className="text-sm text-zinc-400">Loading...</div> : overview.active.length === 0 ? <div className="text-sm text-zinc-500">No active signals.</div> : overview.active.map((s) => {
             const v = closeMap[s._id] || {};
             return (
               <div key={s._id} className="rounded-lg border border-line bg-panel2 p-4">
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-black font-medium">{s.contract}</span>
+                      <span className="text-white font-medium">{s.contract}</span>
                       <span className={`pill ${s.action === "BUY" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"}`}>{s.action}</span>
                       <span className="pill border-sky-500/30 bg-sky-500/10 text-sky-300">ACTIVE</span>
                     </div>
-                    <div className="mt-2 text-sm text-black/60">Entry: <span className="text-zinc-200">{s.entryPrice}</span> • SL: <span className="text-rose-300">{s.stopLoss}</span> • T1: <span className="text-emerald-300">{s.target1}</span>{s.target2 ? <> • T2: <span className="text-emerald-300">{s.target2}</span></> : null}</div>
-                    <div className="mt-1 text-xs text-black/50">{formatDateTime(s.publishedAt || s.createdAt)}</div>
+                    <div className="mt-2 text-sm text-zinc-400">Entry: <span className="text-zinc-200">{s.entryPrice}</span> â€¢ SL: <span className="text-rose-300">{s.stopLoss}</span> â€¢ T1: <span className="text-emerald-300">{s.target1}</span>{s.target2 ? <> â€¢ T2: <span className="text-emerald-300">{s.target2}</span></> : null}</div>
+                    <div className="mt-1 text-xs text-zinc-500">{formatDateTime(s.publishedAt || s.createdAt)}</div>
                   </div>
                   <div className="grid sm:grid-cols-2 gap-2 min-w-[280px]">
                     <input className="input" placeholder="Custom exit price (optional)" value={v.exitPrice || ""} onChange={(e) => setCloseVal(s._id, "exitPrice", e.target.value)} />
@@ -229,19 +229,19 @@ export default function AdminSignalControl() {
 
       <div className="card">
         <div className="px-4 py-3 border-b border-line">
-          <h2 className="text-base font-semibold text-black">Completed Trades (Proof Upload)</h2>
+          <h2 className="text-base font-semibold text-white">Completed Trades (Proof Upload)</h2>
         </div>
         <div className="p-4 space-y-3">
-          {overview.completed.length === 0 ? <div className="text-sm text-black/50">No completed trades yet.</div> : overview.completed.map((s) => (
+          {overview.completed.length === 0 ? <div className="text-sm text-zinc-500">No completed trades yet.</div> : overview.completed.map((s) => (
             <div key={s._id} className="rounded-lg border border-line bg-panel2 p-4 flex flex-col lg:flex-row lg:items-center gap-3 lg:justify-between">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-black font-medium">{s.contract}</span>
-                  <span className={`pill ${s.status === "TARGET_HIT" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : s.status === "SL_HIT" ? "border-rose-500/30 bg-rose-500/10 text-rose-300" : "border-zinc-500/30 bg-zinc-500/10 text-black/70"}`}>{s.status.replace("_", " ")}</span>
+                  <span className="text-white font-medium">{s.contract}</span>
+                  <span className={`pill ${s.status === "TARGET_HIT" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : s.status === "SL_HIT" ? "border-rose-500/30 bg-rose-500/10 text-rose-300" : "border-zinc-500/30 bg-zinc-500/10 text-zinc-300"}`}>{s.status.replace("_", " ")}</span>
                   <span className={`text-sm font-medium ${s.points >= 0 ? "text-emerald-400" : "text-rose-400"}`}>{formatPoints(s.points)} pts</span>
                 </div>
-                <div className="mt-1 text-xs text-black/50">Entry {s.entryPrice} ? Exit {s.exitPrice ?? "-"} • {formatDateTime(s.closedAt || s.updatedAt)}</div>
-                {s.proofImageUrl && <a className="mt-1 inline-block text-xs text-black underline underline-offset-4" href={s.proofImageUrl} target="_blank" rel="noreferrer">View proof</a>}
+                <div className="mt-1 text-xs text-zinc-500">Entry {s.entryPrice} â†’ Exit {s.exitPrice ?? "-"} â€¢ {formatDateTime(s.closedAt || s.updatedAt)}</div>
+                {s.proofImageUrl && <a className="mt-1 inline-block text-xs text-white underline underline-offset-4" href={s.proofImageUrl} target="_blank" rel="noreferrer">View proof</a>}
               </div>
               <div className="flex items-center gap-2">
                 <label className="btn-secondary cursor-pointer">

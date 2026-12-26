@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
 import { formatDateTime, formatINR, pnlClass } from "../../utils/format";
 
@@ -154,9 +154,9 @@ export default function Journal() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs tracking-[0.22em] uppercase text-black/50">Client Panel</p>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-black">Trading Journal</h1>
-        <p className="mt-1 text-sm text-black/60">Log trades, auto-calculate P&L/charges, and track your behavior.</p>
+        <p className="text-xs tracking-[0.22em] uppercase text-zinc-500">Client Panel</p>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-white">Trading Journal</h1>
+        <p className="mt-1 text-sm text-zinc-400">Log trades, auto-calculate P&L/charges, and track your behavior.</p>
       </div>
 
       {summary && (
@@ -165,14 +165,14 @@ export default function Journal() {
             ["Trades", summary.totalTrades],
             ["Win %", `${summary.winRate}%`],
             ["Loss %", `${summary.lossRate}%`],
-            ["Gross P&L", `?${formatINR(summary.grossPnl)}`],
-            ["Charges", `?${formatINR(summary.totalCharges)}`],
-            ["Net P&L", `?${formatINR(summary.netPnl)}`],
+            ["Gross P&L", `₹${formatINR(summary.grossPnl)}`],
+            ["Charges", `₹${formatINR(summary.totalCharges)}`],
+            ["Net P&L", `₹${formatINR(summary.netPnl)}`],
             ["Avg R:R", `${summary.avgRiskReward}R`],
           ].map(([label, value]) => (
             <div key={label} className="card p-3">
-              <div className="text-[10px] uppercase tracking-[0.14em] text-black/50">{label}</div>
-              <div className={`mt-1 text-lg font-semibold ${label === "Net P&L" ? pnlClass(summary.netPnl) : "text-black"}`}>{value}</div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">{label}</div>
+              <div className={`mt-1 text-lg font-semibold ${label === "Net P&L" ? pnlClass(summary.netPnl) : "text-white"}`}>{value}</div>
             </div>
           ))}
         </div>
@@ -181,7 +181,7 @@ export default function Journal() {
       <div className="grid xl:grid-cols-[1.1fr_0.9fr] gap-6">
         <div className="card-pad">
           <div className="flex items-center justify-between gap-3 mb-4">
-            <h2 className="text-base font-semibold text-black">{editingId ? "Edit Trade" : "Add Trade"}</h2>
+            <h2 className="text-base font-semibold text-white">{editingId ? "Edit Trade" : "Add Trade"}</h2>
             {editingId && <button onClick={reset} className="btn-secondary px-3 py-2 text-xs">Cancel edit</button>}
           </div>
           {error && <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</div>}
@@ -218,7 +218,7 @@ export default function Journal() {
             </div>
 
             <div className="border-t border-line pt-4">
-              <div className="text-xs tracking-[0.16em] uppercase text-black/50 mb-3">Charges (Manual / Custom Total)</div>
+              <div className="text-xs tracking-[0.16em] uppercase text-zinc-500 mb-3">Charges (Manual / Custom Total)</div>
               <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div><label className="label">Brokerage</label><input className="input" type="number" step="0.01" name="brokerage" value={form.brokerage} onChange={onChange} /></div>
                 <div><label className="label">STT</label><input className="input" type="number" step="0.01" name="stt" value={form.stt} onChange={onChange} /></div>
@@ -244,19 +244,19 @@ export default function Journal() {
 
         <div className="space-y-4">
           <div className="card-pad">
-            <h3 className="text-sm font-semibold text-black mb-4">Live P&L Preview</h3>
+            <h3 className="text-sm font-semibold text-white mb-4">Live P&L Preview</h3>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between"><span className="text-black/60">Points</span><span className={pnlClass(preview.points)}>{preview.points.toFixed(2)}</span></div>
-              <div className="flex justify-between"><span className="text-black/60">Gross P&L</span><span className={pnlClass(preview.gross)}>?{formatINR(preview.gross)}</span></div>
-              <div className="flex justify-between"><span className="text-black/60">Total Charges</span><span className="text-zinc-200">?{formatINR(preview.charges)}</span></div>
-              <div className="border-t border-line pt-3 flex justify-between font-medium"><span className="text-black/70">Net P&L</span><span className={pnlClass(preview.net)}>?{formatINR(preview.net)}</span></div>
+              <div className="flex justify-between"><span className="text-zinc-400">Points</span><span className={pnlClass(preview.points)}>{preview.points.toFixed(2)}</span></div>
+              <div className="flex justify-between"><span className="text-zinc-400">Gross P&L</span><span className={pnlClass(preview.gross)}>₹{formatINR(preview.gross)}</span></div>
+              <div className="flex justify-between"><span className="text-zinc-400">Total Charges</span><span className="text-zinc-200">₹{formatINR(preview.charges)}</span></div>
+              <div className="border-t border-line pt-3 flex justify-between font-medium"><span className="text-zinc-300">Net P&L</span><span className={pnlClass(preview.net)}>₹{formatINR(preview.net)}</span></div>
             </div>
-            <p className="mt-4 text-xs text-black/50">Server final calculation save hoti hai (source of truth). Ye preview quick estimate hai.</p>
+            <p className="mt-4 text-xs text-zinc-500">Server final calculation save hoti hai (source of truth). Ye preview quick estimate hai.</p>
           </div>
 
           <div className="card-pad">
-            <h3 className="text-sm font-semibold text-black mb-3">Smart Feedback Rules (Active)</h3>
-            <ul className="text-xs text-black/60 space-y-2 list-disc pl-4">
+            <h3 className="text-sm font-semibold text-white mb-3">Smart Feedback Rules (Active)</h3>
+            <ul className="text-xs text-zinc-400 space-y-2 list-disc pl-4">
               <li>SL follow / strong R:R par positive notification.</li>
               <li>No SL, FOMO, Revenge, Overtrading tags par warning alert.</li>
               <li>Daily max trades/loss limit breach par warning.</li>
@@ -268,8 +268,8 @@ export default function Journal() {
 
       <div className="card">
         <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-          <h2 className="text-base font-semibold text-black">Recent Trades</h2>
-          <span className="text-xs text-black/50">{trades.length} shown</span>
+          <h2 className="text-base font-semibold text-white">Recent Trades</h2>
+          <span className="text-xs text-zinc-500">{trades.length} shown</span>
         </div>
         <div className="table-wrap border-0 rounded-none">
           <table className="min-w-full">
@@ -290,24 +290,24 @@ export default function Journal() {
             </thead>
             <tbody>
               {loading ? (
-                <tr><td className="td text-black/60" colSpan={11}>Loading trades...</td></tr>
+                <tr><td className="td text-zinc-400" colSpan={11}>Loading trades...</td></tr>
               ) : trades.length === 0 ? (
-                <tr><td className="td text-black/60" colSpan={11}>No trades yet. Add your first trade above.</td></tr>
+                <tr><td className="td text-zinc-400" colSpan={11}>No trades yet. Add your first trade above.</td></tr>
               ) : trades.map((t) => (
-                <tr key={t._id} className="hover:bg-black/[0.02]">
-                  <td className="td text-black/70">{formatDateTime(t.tradeDate)}</td>
-                  <td className="td text-black">{t.instrument}</td>
+                <tr key={t._id} className="hover:bg-white/[0.02]">
+                  <td className="td text-zinc-300">{formatDateTime(t.tradeDate)}</td>
+                  <td className="td text-white">{t.instrument}</td>
                   <td className="td"><span className={`pill ${t.tradeType === "BUY" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-rose-500/30 text-rose-300 bg-rose-500/10"}`}>{t.tradeType}</span></td>
-                  <td className="td text-black/70">{t.quantity}</td>
-                  <td className="td text-black/70">{t.entryPrice}</td>
-                  <td className="td text-black/70">{t.exitPrice}</td>
-                  <td className="td text-black/70">?{formatINR(t.totalCharges)}</td>
-                  <td className={`td font-medium ${pnlClass(t.netPnl)}`}>?{formatINR(t.netPnl)}</td>
-                  <td className="td text-black/70">{t.riskRewardRatio || 0}R</td>
-                  <td className="td text-black/60">{t.emotionTag || "-"}</td>
+                  <td className="td text-zinc-300">{t.quantity}</td>
+                  <td className="td text-zinc-300">{t.entryPrice}</td>
+                  <td className="td text-zinc-300">{t.exitPrice}</td>
+                  <td className="td text-zinc-300">₹{formatINR(t.totalCharges)}</td>
+                  <td className={`td font-medium ${pnlClass(t.netPnl)}`}>₹{formatINR(t.netPnl)}</td>
+                  <td className="td text-zinc-300">{t.riskRewardRatio || 0}R</td>
+                  <td className="td text-zinc-400">{t.emotionTag || "-"}</td>
                   <td className="td">
                     <div className="flex gap-2">
-                      <button onClick={() => startEdit(t)} className="px-2.5 py-1.5 rounded-md bg-black/5 hover:bg-white/10 text-xs text-zinc-200">Edit</button>
+                      <button onClick={() => startEdit(t)} className="px-2.5 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-xs text-zinc-200">Edit</button>
                       <button onClick={() => remove(t._id)} className="px-2.5 py-1.5 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-300">Delete</button>
                     </div>
                   </td>
