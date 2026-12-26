@@ -1,276 +1,400 @@
-# Trading in DNA
+﻿# Trading In DNA (MERN)
 
-**Trading in DNA** is a full-stack MERN trading platform for Indian markets. It combines a trading journal, live market dashboard, admin trade-signal system, and real-time charting in one dark fintech-style web app.
+A full-stack MERN trading platform with:
+- a **Client Trading Journal** (P&L, charges, habits, feedback),
+- a **Live Admin Signal Platform** (Nifty market bias + trade signals + proof + auto points),
+- a **3-Panel Hierarchy**: **Owner → Admin (Research Analyst) → Client (Trader)**,
+- real-time updates with **Socket.IO**,
+- a live **IST (Asia/Kolkata) date/time clock** in the top-right corner of the website.
 
-> Day 1 build log is included below with everything implemented today.
-
----
-
-## What We Built (Day 1)
-
-### 1. Project Setup (MERN)
-- Created full project structure with separate `client/` and `server/` apps.
-- Backend: Node.js, Express.js, MongoDB/Mongoose, Socket.IO, JWT auth.
-- Frontend: React + Vite + Tailwind CSS + React Router + Axios.
-- Added environment config (`server/.env.example`) and npm scripts.
-- Database name used: `trading_in_dna`.
-
-### 2. Backend Foundation (Phase 1 / Phase 2)
-- MongoDB connection setup.
-- Mongoose schemas/models:
-  - `User`
-  - `ClientTrade`
-  - `HabitRule`
-  - `AdminSignal`
-  - `MarketBias`
-  - `Notification`
-  - `JournalSetting`
-- Auth APIs with JWT:
-  - Client register/login
-  - Admin login
-  - Admin register (invite-key gated)
-- Role-based middleware (`admin` / `client`).
-- Central error handling and async handler utilities.
-
-### 3. Trading Journal Backend
-- Client trade CRUD APIs.
-- Auto calculation on server side (source of truth):
-  - Gross P&L
-  - Net P&L
-  - Charges
-  - Risk/Reward (RR)
-  - Trade outcome
-- Journal summary API.
-- Habit/feedback services for smart trade feedback.
-- Notification creation and notification APIs.
-
-### 4. Market Data + Live Ticker
-- Global market ticker for:
-  - NIFTY 50
-  - BANK NIFTY
-  - SENSEX
-  - FINNIFTY
-  - INDIA VIX
-- Pluggable market-data service with modes:
-  - `yahoo` (free fallback, delayed)
-  - `nse` (direct NSE attempt; fallback when blocked)
-  - `mock` (offline demo)
-  - `provider` (broker WebSocket feed)
-- Market endpoints:
-  - `/api/market/ticker`
-  - `/api/market/quotes`
-  - `/api/market/candles`
-  - `/api/market/bias` (current/history/set)
-- Socket.IO real-time broadcast for ticker updates.
-
-### 5. Admin Signal System (Phase 3)
-- Admin signal publish/close/manage APIs.
-- Signal points/performance service.
-- Proof image upload support (Multer local uploads).
-- Socket events for:
-  - new admin trade/signal
-  - trade closed
-  - market bias updated
-  - client feedback alerts
-
-### 6. Frontend App (Phase 4)
-- React app with protected routes and role routes.
-- Auth context + Socket context + app providers.
-- Dark fintech UI layout:
-  - `AppLayout`
-  - `TopNavbar`
-  - `MarketTicker`
-  - `StatCard`
-- Client pages:
-  - Dashboard
-  - Journal
-  - Live Signals
-  - Notifications
-- Admin pages:
-  - Dashboard
-  - Clients
-  - Client Detail
-  - Signal Control
-  - Journal Settings
-- Axios API layer + utility formatting.
-
-### 7. Admin Auth / Access
-- Dedicated admin pages:
-  - `/admin/login`
-  - `/admin/register`
-- Admin register protected by server-side invite key (`ADMIN_REGISTER_KEY`).
-- Public register creates client accounts only.
-- Seed script for admin creation (`npm run seed:admin`).
-
-### 8. Live Nifty Chart (Major Work Today)
-- Added live chart component for NIFTY/BANKNIFTY/SENSEX/FINNIFTY/INDIAVIX.
-- Chart supports candlestick view (Lightweight Charts) and TradingView embed toggle.
-- Added index selector and timeframe selector.
-- Chart data API wired to backend candles endpoint.
-- Live updates via Socket.IO.
-
-#### Chart Upgrades Done
-- Single timeframe selector UX (simplified).
-- Timeframe options:
-  - 1 Min, 5 Min, 15 Min, 30 Min, 1 Hour, 1 Day, 1 Week, 1 Month
-- Max available history loading (by selected timeframe).
-- Indicators added:
-  - EMA 20
-  - EMA 50
-  - Volume
-- Manual price level marking added (add/clear horizontal levels).
-- IST time formatting fixed on chart axis/crosshair.
-- Fixed duplicate monthly candle issue (Yahoo partial same-month candle merge).
-
-### 9. Angel One SmartAPI Live Market Integration
-- Implemented Angel One provider service (market data mode):
-  - WebSocket v2 live feed
-  - TOTP-based auto login flow support
-  - Session/token handling for market feed
-  - Real-time LTP/tick handling
-  - Candle/quote merge logic
-- Added provider selection in market ticker service:
-  - `MARKET_PROVIDER=angelone` / `upstox`
-  - `MARKET_TICKER_MODE=provider`
-- Frontend shows provider live badge/status (Angel One live).
-- Fallback behavior kept (Yahoo/history fallback where needed).
-
-### 10. Upstox Provider Preparation (Scaffold)
-- Upstox provider service added as broker feed option (token-based market feed setup).
-- Market ticker service supports provider switching.
-
-### 11. Fixes / Debugging Done Today
-- Fixed duplicate backend process issue causing:
-  - `EADDRINUSE: port 5000`
-  - Vite proxy `ECONNRESET` on `/api/auth/login`
-- Cleaned duplicate Node/Vite watcher processes and verified health/login through proxy.
-- Fixed chart time display issue (IST formatting / timestamp handling).
-- Fixed monthly duplicate/extra candle issue by deduping same period candles.
-- Verified backend health and market endpoints after restarts.
+This README documents the full project: features, setup, environment variables, roles, schemas, API map, and system diagrams.
 
 ---
 
-## Features
+## 1) Tech Stack
 
-### Client Features
-- Client auth (register/login)
-- Role-protected client dashboard
-- Trading journal (CRUD)
-- Auto P&L / charges / RR calculations
-- Smart feedback & habit tracking
-- Notifications
-- Live signals page
-- Live market ticker
-- Live index chart (candles + TradingView mode)
-
-### Admin Features
-- Admin auth (login/register with invite key)
-- Admin dashboard stats
-- Client list and client detail monitoring
-- Signal control (publish/close/manage)
-- Journal settings management
-- Market bias control (broadcast to clients)
-- Proof upload for signals/trades
-- Performance/signal points tracking
-
-### Market/Realtime Features
-- Real-time Socket.IO updates
-- Angel One live market ticks (provider mode)
-- Historical candles with timeframe selection
-- EMA/Volume/Price levels on chart
-- IST-based market/chart time display
-
----
-
-## Tech Stack
-
-**Frontend**
-- React (Vite)
-- Tailwind CSS
+### Frontend (Client)
+- React 18
+- Vite
 - React Router
+- Tailwind CSS
 - Axios
 - Socket.IO Client
-- Lightweight Charts
+- Lightweight Charts / TradingView widget (for chart view)
 
-**Backend**
+### Backend (Server)
 - Node.js
 - Express.js
 - MongoDB + Mongoose
-- Socket.IO
-- JWT (`jsonwebtoken`)
-- bcryptjs
-- Multer
-- dotenv
-- cors
-- ws / protobufjs (market feed support)
+- JWT Authentication
+- bcryptjs (password hashing)
+- Socket.IO (real-time events)
+- Multer (signal proof image upload)
+- Angel One / Upstox / Yahoo market data support (configurable)
+
+### Database
+- MongoDB (local or remote)
 
 ---
 
-## Project Structure
+## 2) Core Features (Complete)
+
+## A. Authentication & Role Access
+- Client public signup/login.
+- Admin login (admin accounts are managed by Owner).
+- Owner secret login route: `/owner-login`.
+- JWT-based authentication.
+- Live DB auth check on every protected request (`isActive` check).
+- Disabled admin/account is blocked immediately with `403` + message: `"You are not authorized"`.
+- Instant force logout via Socket.IO when owner disables an admin.
+
+## B. Client Panel (Trader)
+- Personal trading journal (add/edit/delete trades).
+- Auto P&L and charges calculation (brokerage/taxes/charges/net P&L).
+- Smart feedback/notifications.
+- Good/Bad habits tracking and habit summary.
+- Live market bias view (from assigned admin).
+- Live signals view (from assigned admin).
+- Notifications page.
+- Suggested Research Analysts section (for unassigned/organic clients).
+- Follow/Select analyst action.
+- Verified review system (only connected client can review assigned admin, 1 review per admin-client pair, editable by upsert).
+
+## C. Admin Panel (Research Analyst)
+- Existing admin dashboard and controls.
+- Nifty live chart / market view.
+- Market bias publish/update.
+- Trade signal publish/close.
+- Target hit / SL hit close flow.
+- Auto points calculation (win/loss/net points).
+- Proof image upload for closed signals.
+- Client monitoring and mistake analytics.
+- **Scoped data access**: admin sees only their own assigned clients (`assignedAdminId === admin._id`).
+- Admin signals/bias are sent only to that admin's connected clients.
+- My Referral & Earnings widget:
+  - referral code/link
+  - referral clicks
+  - referral signups
+  - organic clients
+  - read-only commission rates
+  - commission ledger summary
+- Accuracy is auto-calculated from closed trades (no manual win-rate editing).
+
+## D. Owner Panel (Super Admin)
+- Owner account is created only via backend seed script / env (no public signup).
+- Master dashboard stats:
+  - total admins (active/disabled)
+  - total clients (referral/organic/unassigned)
+  - total platform trades
+  - pending/paid commissions
+- Create admin accounts.
+- Enable/Disable admin (instant kick-out on disable).
+- Generate/regenerate per-admin referral code/link.
+- Set per-admin commission rates:
+  - referral commission %
+  - organic commission %
+- Commission ledger (monthly rows, pending/paid status).
+- View all admins, all clients, and drill-down details.
+- Transfer/assign client to another active admin.
+
+## E. Referral & Organic Assignment Flow
+- Public client signup supports referral code via URL: `/signup?ref=RA_XXXX`
+- Signup page auto-fills referral code from URL.
+- Signup page also supports manual referral code entry (optional).
+- Referral click tracking endpoint records link clicks.
+- If valid active admin referral code is used:
+  - client is auto-assigned to that admin
+  - `acquisitionSource = referral`
+- If no/invalid referral code:
+  - client remains unassigned (organic path)
+  - client can select an active analyst from dashboard suggestions
+
+## F. Real-Time (Socket.IO)
+- User room join: `user:<userId>`
+- Role room join: `role:<role>`
+- Admin room join: `admin_room_<adminId>`
+- Client joins assigned admin room (`admin_room_<assignedAdminId>`)
+- Real-time events:
+  - `new_admin_trade`
+  - `trade_closed`
+  - `market_bias_updated`
+  - `ticker_update`
+  - `force_logout` (disabled/kicked-out account)
+
+## G. UI/UX Extras
+- Live IST date & time in top-right corner (Asia/Kolkata, updates every second).
+- Role-based navigation (Owner/Admin/Client).
+- Protected frontend routes.
+
+---
+
+## 3) Project Structure
 
 ```text
-Trading-In-DNA/
-  client/                 # React frontend
-    src/
-      api/
-      components/
-      context/
-      pages/
-      utils/
-  server/                 # Express backend
-    config/
-    controllers/
-    middleware/
-    models/
-    protos/
-    routes/
-    scripts/
-    services/
-    socket/
-    utils/
-    .env.example
-  .gitignore
-  README.md
+.
+├── client/                         # React + Vite frontend
+│   ├── src/
+│   │   ├── api/                    # Axios instance
+│   │   ├── components/
+│   │   │   ├── common/             # ProtectedRoute, shared components
+│   │   │   ├── layout/             # AppLayout, TopNavbar, MarketTicker
+│   │   │   └── signals/            # Trading/chart components
+│   │   ├── context/                # AuthContext, SocketContext
+│   │   ├── pages/
+│   │   │   ├── auth/               # Client/Admin/Owner auth pages
+│   │   │   ├── client/             # Client dashboard, journal, signals, notifications
+│   │   │   ├── admin/              # Admin dashboard, clients, signals, settings
+│   │   │   └── owner/              # Owner dashboard + drill-down pages
+│   │   ├── App.jsx                 # Frontend routes
+│   │   └── main.jsx
+│   └── package.json
+│
+├── server/                         # Node/Express backend
+│   ├── config/                     # DB config
+│   ├── controllers/                # Auth, admin, owner, analyst, signal, market, journal, etc.
+│   ├── middleware/                 # auth, role, upload, error handler
+│   ├── models/                     # Mongoose schemas
+│   ├── routes/                     # API routes
+│   ├── scripts/                    # seed scripts (admin/owner)
+│   ├── services/                   # market ticker/provider, notifications, habits, analysis
+│   ├── socket/                     # socket.io setup + events
+│   ├── uploads/                    # proof image uploads (local)
+│   ├── app.js
+│   ├── index.js
+│   └── package.json
+│
+└── README.md
 ```
 
 ---
 
-## Environment Variables (Server)
+## 4) 3-Panel Hierarchy Diagram (Owner → Admin → Client)
 
-Create `server/.env` from `server/.env.example` and set values locally (do not commit secrets).
+```text
+                           +----------------------+
+                           |        OWNER         |
+                           |  (Super Admin)       |
+                           | - creates admins     |
+                           | - sets commission    |
+                           | - generates referral |
+                           | - views all data     |
+                           | - disable/enable     |
+                           +----------+-----------+
+                                      |
+                    creates / manages / monitors
+                                      |
+        +-----------------------------+-----------------------------+
+        |                                                           |
++-------v------------------+                             +----------v-----------------+
+| ADMIN (Research Analyst) |                             | ADMIN (Research Analyst)   |
+| - own clients only       |                             | - own clients only         |
+| - publish bias/signals   |                             | - publish bias/signals     |
+| - close signals + proof  |                             | - close signals + proof    |
+| - sees own referrals     |                             | - sees own referrals       |
++-------+------------------+                             +----------+-----------------+
+        |                                                           |
+  assigned clients only                                      assigned clients only
+        |                                                           |
++-------v------------------+                             +----------v-----------------+
+| CLIENT (Trader)          |                             | CLIENT (Trader)            |
+| - own journal only       |                             | - own journal only         |
+| - own habits/notifications|                            | - own habits/notifications |
+| - sees assigned admin    |                             | - sees assigned admin      |
+|   signals/bias only      |                             |   signals/bias only        |
++--------------------------+                             +----------------------------+
+
+Important:
+- Owner can see all admins and all clients.
+- Admin can see only assigned clients.
+- Client can see only their own data.
+- Client signals/bias come only from assigned admin.
+```
+
+---
+
+## 5) Working Diagram (Main System Flow)
+
+```text
+[User Browser / React App]
+        |
+        |  HTTP (Axios) + JWT
+        v
+[Express API Server] -----------------------> [MongoDB]
+        |                                        |
+        | Socket.IO (real-time rooms/events)     | Mongoose Models
+        v                                        |
+[Socket.IO Server] <-----------------------------+
+        |
+        +--> emits to user:<id>, role:<role>, admin_room_<adminId>
+
+
+Signup/Assignment Flow:
+-----------------------
+Client opens /signup?ref=RA_CODE
+    -> frontend tracks referral click (POST /api/analysts/referral/track/:code)
+    -> client submits signup (code auto-filled or manual)
+    -> backend validates referral code
+        -> valid active admin: assign client to admin (referral)
+        -> invalid/no code: create client as unassigned (organic)
+    -> client logs in
+        -> if assigned: receives admin signals/bias
+        -> if unassigned: sees suggested analysts and can select one
+
+
+Admin Signal Flow:
+------------------
+Admin creates signal
+    -> saved in DB (AdminSignal)
+    -> notifications created for assigned clients
+    -> socket emit to admin_room_<adminId> (new_admin_trade)
+
+Admin closes signal (TARGET_HIT / SL_HIT / CLOSED)
+    -> points auto-calculated
+    -> signal updated
+    -> notifications created for assigned clients
+    -> socket emit to admin_room_<adminId> (trade_closed)
+
+
+Owner Disable Admin Flow:
+-------------------------
+Owner toggles admin to disabled
+    -> DB: admin.isActive = false
+    -> backend emits force_logout to user:<adminId>
+    -> admin sockets disconnected
+    -> any next API request fails with 403 "You are not authorized"
+    -> admin frontend logs out and shows message
+```
+
+---
+
+## 6) Active / Real-Time Diagram (Live System)
+
+```text
+                        LIVE / ACTIVE CONNECTIONS
+
+Client Browser  ---socket connect (JWT)---+
+Admin Browser   ---socket connect (JWT)---+--> Socket.IO Server
+Owner Browser   ---socket connect (JWT)---+
+
+Server validates socket user (JWT + DB isActive check)
+    |
+    +--> joins user:<id>
+    +--> joins role:<role>
+    +--> if client has assignedAdminId -> joins admin_room_<assignedAdminId>
+    +--> if admin -> joins admin_room_<adminId>
+
+
+Real-time active events:
+- ticker_update          -> broadcast market ticker
+- market_bias_updated    -> admin_room_<adminId> (assigned clients + admin room)
+- new_admin_trade        -> admin_room_<adminId>
+- trade_closed           -> admin_room_<adminId>
+- force_logout           -> user:<id> (disabled account)
+
+
+Top-right live clock (UI):
+- Browser updates every 1 second using Intl.DateTimeFormat
+- Time zone: Asia/Kolkata (IST)
+- This is a frontend live clock (not socket dependent)
+```
+
+---
+
+## 7) Roles & Permissions
+
+## Owner
+- Can login only from `/owner-login`
+- Can create admins
+- Can enable/disable admins
+- Can generate referral links
+- Can set commission rates
+- Can view all admins/clients/trades/mistakes/signals/commissions
+- Can assign/transfer clients to active admins
+
+## Admin (Research Analyst)
+- Can login from `/admin/login`
+- Can manage own signals and market bias
+- Can view only assigned clients and their analytics
+- Can view own referral/commission summary (read-only)
+- Cannot manually edit win rate/accuracy (auto-calculated)
+
+## Client (Trader)
+- Can signup/login publicly
+- Can use only own journal/notifications/habits
+- Can see only assigned admin's signals/bias
+- Can select analyst (if unassigned)
+- Can submit verified review for connected analyst only
+
+---
+
+## 8) Environment Variables (Server)
+
+Create `server/.env` (or copy from `server/.env.example`).
 
 ```env
 PORT=5000
-MONGO_URI=
-JWT_SECRET=
+MONGO_URI=mongodb://127.0.0.1:27017/trading_in_dna
+JWT_SECRET=change_this_to_a_long_random_secret
 CLIENT_URL=http://localhost:5173
-ADMIN_REGISTER_KEY=
 
-# Market data
+# Required to allow legacy admin self-register endpoint logic (currently blocked by business rule)
+ADMIN_REGISTER_KEY=change_this_admin_signup_key
+
+# Owner (super admin) account is provisioned ONLY via seed script (no public signup).
+# Run: npm run seed:owner
+OWNER_NAME=Owner
+OWNER_EMAIL=owner@tradingindna.com
+OWNER_PASSWORD=change_this_owner_password
+
+# Market data mode
 MARKET_TICKER_MODE=yahoo
 MARKET_PROVIDER=angelone
 TICKER_INTERVAL_MS=10000
 
-# Angel One SmartAPI (market data)
+# Angel One (optional)
 ANGELONE_API_KEY=
 ANGELONE_CLIENT_CODE=
-ANGELONE_PASSWORD=
+ANGELONE_REFRESH_TOKEN=
 ANGELONE_TOTP_SECRET=
+ANGELONE_PASSWORD=
 ANGELONE_JWT_TOKEN=
 ANGELONE_FEED_TOKEN=
-ANGELONE_REFRESH_TOKEN=
 
-# Upstox (optional provider)
+# Upstox (optional)
 UPSTOX_ACCESS_TOKEN=
+
+# AI (optional)
+NVIDIA_API_KEY=
+NVIDIA_MODEL=meta/llama-3.1-70b-instruct
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-1.5-flash
+# OPENAI_API_KEY=
+# OPENAI_MODEL=gpt-4o-mini
 ```
+
+## 9) Environment Variables (Client)
+
+Optional `client/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+If not set, client uses `/api` (works with Vite proxy in dev).
 
 ---
 
-## Local Development Setup
+## 10) Installation & Setup
 
-### 1. Install dependencies
+## Prerequisites
+- Node.js (LTS recommended)
+- npm
+- MongoDB (local or Atlas)
+
+## Step 1: Install dependencies
 
 ```bash
+# from project root
 cd server
 npm install
 
@@ -278,69 +402,387 @@ cd ../client
 npm install
 ```
 
-### 2. Configure backend env
-- Copy `server/.env.example` to `server/.env`
-- Fill required values (MongoDB, JWT, admin key, market provider credentials)
-
-### 3. Start backend
+## Step 2: Configure server env
 
 ```bash
 cd server
-npm run dev
+# create .env and fill values (see section 8)
 ```
 
-### 4. Start frontend
+## Step 3: Seed Owner account (required for Owner panel)
 
 ```bash
-cd client
-npm run dev
+cd server
+npm run seed:owner
 ```
 
-### 5. Open app
-- Frontend: `http://localhost:5173`
-- Backend health: `http://localhost:5000/api/health`
-
----
-
-## Admin Setup
-
-- Create admin using seed script:
+## Step 4: (Optional) Seed admin account
 
 ```bash
 cd server
 npm run seed:admin
 ```
 
-- Or use admin register page (if `ADMIN_REGISTER_KEY` is configured):
-  - `/admin/register`
-  - `/admin/login`
+## Step 5: Run backend
+
+```bash
+cd server
+npm run dev
+```
+
+Backend default: `http://localhost:5000`
+
+## Step 6: Run frontend
+
+```bash
+cd client
+npm run dev
+```
+
+Frontend default: `http://localhost:5173`
 
 ---
 
-## Notes / Current Behavior
+## 11) Important URLs (Frontend)
 
-- Market live ticks depend on provider credentials and market hours.
-- When market is closed, last traded/last available data may be shown.
-- Historical candle availability depends on data source and interval limits.
-- Local uploads are stored in `server/uploads/` (gitignored).
-
----
-
-## Security / Privacy
-
-- Do **not** commit `.env` files or API credentials.
-- Do **not** share API keys, passwords, PINs, TOTP secrets, JWT tokens, or refresh tokens.
-- This README intentionally excludes all private credentials and personal secrets.
+- Client Login: `/login`
+- Client Register: `/register` or `/signup`
+- Client Register with referral: `/signup?ref=RA_XXXX`
+- Admin Login: `/admin/login`
+- Owner Login (secret): `/owner-login`
+- Client Dashboard: `/client`
+- Admin Dashboard: `/admin`
+- Owner Dashboard: `/owner`
 
 ---
 
-## Day 1 Status
+## 12) Scripts
 
-✅ MERN app structure completed  
-✅ Admin + Client panels implemented  
-✅ Journal + signals + notifications working  
-✅ Live chart + market ticker integrated  
-✅ Angel One live market provider integrated  
-✅ Chart timeframe/indicator/level upgrades completed  
-✅ Major local bugs fixed  
-✅ GitHub upload completed
+## Server (`server/package.json`)
+- `npm run dev` → start backend with watch mode
+- `npm start` → start backend
+- `npm run seed:admin` → create/promote admin
+- `npm run seed:owner` → create/promote owner
+
+## Client (`client/package.json`)
+- `npm run dev` → start Vite dev server
+- `npm run build` → production build
+- `npm run preview` → preview production build
+
+---
+
+## 13) Database Schemas (Mongoose)
+
+## A. User (`server/models/User.js`)
+Stores Owner/Admin/Client accounts.
+
+```js
+{
+  name: String,
+  email: String (unique),
+  password: String (hashed, select:false),
+  role: "owner" | "admin" | "client",
+  isActive: Boolean (default true),
+  avatarUrl: String,
+  phone: String,
+  lastLoginAt: Date,
+
+  tradingProfile: {
+    dailyMaxLoss: Number,
+    dailyMaxTrades: Number,
+    defaultBrokeragePerOrder: Number,
+    defaultRiskReward: Number
+  },
+
+  // 3-panel hierarchy fields
+  assignedAdminId: ObjectId (ref User, nullable),
+  acquisitionSource: "referral" | "organic" | null,
+  referralCode: String (unique partial index when string),
+  referralClicks: Number,
+
+  commissionRates: {
+    referralPercent: Number,
+    organicPercent: Number
+  },
+
+  analystProfile: {
+    bio: String,
+    tradingStyle: String,
+    sebiRegNo: String
+  }
+}
+```
+
+## B. ClientTrade (`server/models/ClientTrade.js`)
+Stores client journal trades and calculated metrics.
+
+```js
+{
+  user: ObjectId (ref User),
+  tradeDate, marketSegment, instrument, symbol, expiry, strikePrice, optionType,
+  tradeType, quantity, lotSize,
+  entryPrice, exitPrice,
+  stopLossPrice, targetPrice,
+  brokerage, exchangeCharges, sebiCharges, gst, stt, otherCharges,
+  grossPnl, netPnl, totalCharges, riskRewardRatio, outcome,
+  holdingMinutes, strategyTag, setupQuality,
+  emotionTag, emotionTags[],
+  followedStopLoss, followedPlan,
+  notes, screenshotUrl
+}
+```
+
+## C. AdminSignal (`server/models/AdminSignal.js`)
+Stores admin-published trade signals.
+
+```js
+{
+  createdBy: ObjectId (ref User),
+  contract, indexName, expiry, strike, optionType,
+  action: "BUY" | "SELL",
+  entryPrice, stopLoss, target1, target2,
+  exitPrice,
+  logicRemarks,
+  status: "ACTIVE" | "TARGET_HIT" | "SL_HIT" | "CLOSED",
+  resultType: "WIN" | "LOSS" | "BREAKEVEN" | "PENDING",
+  points, winPoints, lossPoints,
+  proofImageUrl, proofPublicId, proofNote,
+  publishedAt, closedAt, notifiedAt
+}
+```
+
+## D. MarketBias (`server/models/MarketBias.js`)
+Stores market bias (per admin).
+
+```js
+{
+  bias: "BULLISH" | "BEARISH" | "SIDEWAYS" | "NO_TRADE",
+  note,
+  indexName,
+  isCurrent,
+  effectiveDate,
+  updatedBy: ObjectId (ref User)
+}
+```
+
+## E. Notification (`server/models/Notification.js`)
+Stores in-app notifications.
+
+```js
+{
+  user: ObjectId (ref User, nullable),
+  audience: "USER" | "ALL_CLIENTS" | "ALL_ADMINS",
+  type: "TRADE_FEEDBACK_GOOD" | "TRADE_FEEDBACK_WARNING" | "ADMIN_SIGNAL_NEW" | "ADMIN_SIGNAL_CLOSED" | "MARKET_BIAS_UPDATED" | "ANNOUNCEMENT" | "SYSTEM",
+  title,
+  message,
+  meta: { tradeId, signalId, biasId, link, severity },
+  isRead,
+  readAt
+}
+```
+
+## F. JournalSetting (`server/models/JournalSetting.js`)
+Stores admin-configured journal rules/tags/announcements.
+
+```js
+{
+  type: "RULE" | "TAG" | "ANNOUNCEMENT" | "CHECKLIST",
+  label,
+  value,
+  description,
+  config: {},
+  isActive,
+  priority,
+  createdBy: ObjectId (ref User)
+}
+```
+
+## G. AdminReview (`server/models/AdminReview.js`)
+Verified client reviews for assigned admin.
+
+```js
+{
+  clientId: ObjectId (ref User),
+  adminId: ObjectId (ref User),
+  rating: Number (1-5),
+  comment: String
+}
+// Unique compound index: { clientId: 1, adminId: 1 }
+```
+
+## H. CommissionLedger (`server/models/CommissionLedger.js`)
+Monthly commission records per admin.
+
+```js
+{
+  adminId: ObjectId (ref User),
+  month: "YYYY-MM",
+  referralClientsCount: Number,
+  organicClientsCount: Number,
+  totalAmount: Number,
+  status: "Pending" | "Paid",
+  notes: String,
+  paidAt: Date
+}
+// Unique compound index: { adminId: 1, month: 1 }
+```
+
+## I. TradeFeedback (`server/models/TradeFeedback.js`)
+Stores per-trade feedback messages.
+
+```js
+{
+  user: ObjectId (ref User),
+  trade: ObjectId (ref ClientTrade),
+  feedbackType: "GOOD" | "WARNING" | "INFO",
+  title,
+  message,
+  tags: [],
+  metricsSnapshot: {},
+  isRead
+}
+```
+
+---
+
+## 14) API Map (High-Level)
+
+## Auth (`/api/auth`)
+- `POST /register` (client signup, supports referral code)
+- `POST /login` (client login)
+- `POST /admin/login`
+- `POST /owner/login`
+- `POST /admin/register` (blocked by business rule; admins created by owner)
+- `GET /me` (protected)
+- `PATCH /profile` (protected)
+
+## Owner (`/api/owner`, owner only)
+- `GET /stats`
+- `GET /admins`
+- `POST /admins`
+- `GET /admins/:id`
+- `PATCH /admins/:id`
+- `PATCH /admins/:id/toggle-active`
+- `POST /admins/:id/referral-code`
+- `GET /clients`
+- `GET /clients/:id`
+- `POST /clients/:id/assign-admin`
+- `GET /commissions`
+- `POST /commissions`
+- `PATCH /commissions/:id/status`
+
+## Admin (`/api/admin`, admin only)
+- `GET /stats` (scoped to assigned clients)
+- `GET /clients` (scoped)
+- `GET /clients/:id` (scoped)
+- `GET /referral-stats` (my referral/earnings)
+- `GET/POST/PUT/DELETE /journal-settings...`
+
+## Analyst / Referral / Reviews (`/api/analysts`)
+- `POST /referral/track/:code` (public, increments click)
+- `GET /referral/track/:code` (public, preview)
+- `GET /suggested` (auth)
+- `POST /select` (client)
+- `POST /reviews` (client, verified)
+- `GET /:adminId/reviews` (auth)
+
+## Signals (`/api/signals`)
+- `GET /active`
+- `GET /completed`
+- `GET /performance`
+- `GET /overview`
+- `POST /` (admin create)
+- `PATCH /:id/close` (admin close)
+- `POST /:id/proof` (admin proof upload)
+
+## Market (`/api/market`)
+- `GET /ticker`
+- `GET /quotes`
+- `GET /candles`
+- `GET /bias` (scoped when authenticated)
+- `GET /bias/history`
+- `POST /bias` (admin)
+
+## Journal (`/api/journal`, client)
+- trade CRUD + summary + habits + feedback + AI analysis endpoints
+
+## Notifications (`/api/notifications`)
+- list/read/read-all
+
+---
+
+## 15) Real-Time Socket Events
+
+## Client -> Server
+- `sync_admin_room` (refresh assigned admin room after analyst selection)
+
+## Server -> Client
+- `new_admin_trade` (new signal)
+- `trade_closed` (signal closed + performance)
+- `market_bias_updated` (bias changed)
+- `ticker_update` (market ticker)
+- `force_logout` (account disabled/kicked)
+
+---
+
+## 16) Security / Business Rules (Important)
+
+- `.env` is ignored and should never be committed.
+- Owner has no public signup.
+- Admin self-registration is disabled (owner creates admins).
+- `verifyToken` performs live DB user check (disabled users blocked).
+- Disabled admin is force-logged-out via socket and blocked on next API call.
+- Admin data is scoped to assigned clients only.
+- Client signals/bias are scoped to assigned admin only.
+- Referral code index uses a partial unique index (safe for missing codes).
+
+---
+
+## 17) Troubleshooting
+
+## 1. `E11000 duplicate key ... referralCode: null`
+Cause: old non-sparse unique index on `referralCode`.
+Fix: use partial unique index and remove null `referralCode` values (already handled in schema; clean DB index if old DB persists).
+
+## 2. `401/500` during local dev right after edits
+Cause: backend restart / auth token state / transient dev reload.
+Fix: hard refresh browser, confirm backend is running (`/api/health`), and check server logs.
+
+## 3. Socket connection refused
+Cause: backend not running on port `5000`.
+Fix: start server (`npm run dev` in `server`) and verify `CLIENT_URL`/CORS settings.
+
+## 4. Disabled admin still trying to use app
+Expected behavior: API returns `403 "You are not authorized"` and socket emits `force_logout`.
+
+---
+
+## 18) Notes / Future Improvements
+
+- Add pagination/filtering in owner tables for large datasets.
+- Add audit logs for owner actions (admin disable/transfer/commission changes).
+- Add automated tests (API + UI).
+- Move uploads to cloud storage (S3/Cloudinary) in production.
+- Add production deployment configs (Docker/CI/CD).
+
+---
+
+## 19) Quick Start Summary
+
+```bash
+# 1) Backend
+cd server
+npm install
+# configure .env
+npm run seed:owner
+npm run dev
+
+# 2) Frontend
+cd ../client
+npm install
+npm run dev
+```
+
+Open:
+- App: `http://localhost:5173`
+- Owner Login: `http://localhost:5173/owner-login`
