@@ -1,0 +1,178 @@
+import AdminSignal from "../models/AdminSignal.js";
+import Notification from "../models/Notification.js";
+import User from "../models/User.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
+import { calculateSignalClose, computeSignalPerformance } from "../services/signalPoints.service.js";
+import { toNum } from "../utils/calc.js";
+import { SOCKET_EVENTS } from "../socket/events.js";
+
+function normalizeSignalPayload(body) {
+  return {
+    contract: body.contract?.toString().trim(),
+    indexName: (body.indexName || "NIFTY").toString().toUpperCase(),
+    expiry: body.expiry?.toString().trim() || "",
+    strike: body.strike === "" || body.strike === null || body.strike === undefined ? null : toNum(body.strike),
+    optionType: body.optionType || "",
+    action: body.action,
+    entryPrice: toNum(body.entryPrice),
+    stopLoss: toNum(body.stopLoss),
+    target1: toNum(body.target1),
+    target2: body.target2 === "" || body.target2 === null || body.target2 === undefined ? null : toNum(body.target2),
+    logicRemarks: body.logicRemarks?.toString().trim() || "",
+  };
+}
+
+function validateSignalPayload(p) {
+  if (!p.contract) throw new ApiError(400, "Contract is required");
+  if (!["BUY", "SELL"].includes(p.action)) throw new ApiError(400, "Action must be BUY or SELL");
+  if (!(p.entryPrice > 0)) throw new ApiError(400, "Entry price must be greater than 0");
+  if (!(p.stopLoss > 0)) throw new ApiError(400, "Stop loss must be greater than 0");
+  if (!(p.target1 > 0)) throw new ApiError(400, "Target 1 must be greater than 0");
+}
+
+async function notifyAllClients({ title, message, type, meta, ioEvent, ioPayload, io }) {
+  const clients = await User.find({ role: "client", isActive: true }).select("_id");
+  if (clients.length) {
+    const docs = clients.map((c) => ({
+      user: c._id,
+      audience: "ALL_CLIENTS",
+      type,
+      title,
+      message,
+      meta,
+    }));
+    await Notification.insertMany(docs);
+  }
+  if (io && ioEvent) io.emit(ioEvent, ioPayload);
+}
+
+export const createSignal = asyncHandler(async (req, res) => {
+  const payload = normalizeSignalPayload(req.body);
+  validateSignalPayload(payload);
+
+  const signal = await AdminSignal.create({
+    ...payload,
+    createdBy: req.user.id,
+    status: "ACTIVE",
+    resultType: "PENDING",
+    publishedAt: new Date(),
+  });
+
+  const io = req.app.get("io");
+  await notifyAllClients({
+    title: "New admin trade signal",
+    message: `${signal.action} ${signal.contract} @ ${signal.entryPrice} | SL ${signal.stopLoss} | T1 ${signal.target1}`,
+    type: "ADMIN_SIGNAL_NEW",
+    meta: { signalId: signal._id, link: "/client/live-signals", severity: "info" },
+    ioEvent: SOCKET_EVENTS.NEW_ADMIN_TRADE,
+    ioPayload: { signal },
+    io,
+  });
+
+  res.status(201).json({ signal });
+});
+
+export const getActiveSignals = asyncHandler(async (_req, res) => {
+  const items = await AdminSignal.find({ status: "ACTIVE" }).sort({ publishedAt: -1, createdAt: -1 });
+  res.json({ items });
+});
+
+export const getCompletedSignals = asyncHandler(async (req, res) => {
+  const { limit = 50, page = 1 } = req.query;
+  const pageNum = Math.max(1, parseInt(page, 10) || 1);
+  const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 50));
+  const skip = (pageNum - 1) * limitNum;
+
+  const q = { status: { $in: ["TARGET_HIT", "SL_HIT", "CLOSED"] } };
+  const [items, total] = await Promise.all([
+    AdminSignal.find(q).sort({ closedAt: -1, updatedAt: -1 }).skip(skip).limit(limitNum),
+    AdminSignal.countDocuments(q),
+  ]);
+  res.json({ items, total, page: pageNum, pages: Math.ceil(total / limitNum) });
+});
+
+export const getSignalPerformance = asyncHandler(async (_req, res) => {
+  const signals = await AdminSignal.find({ status: { $ne: "ACTIVE" } }).select("status resultType winPoints lossPoints points");
+  const performance = computeSignalPerformance(signals);
+  res.json({ performance });
+});
+
+export const closeSignal = asyncHandler(async (req, res) => {
+  const { status, exitPrice, proofNote } = req.body;
+  const allowed = ["TARGET_HIT", "SL_HIT", "CLOSED"];
+  if (!allowed.includes(status)) throw new ApiError(400, "Invalid close status");
+
+  const signal = await AdminSignal.findById(req.params.id);
+  if (!signal) throw new ApiError(404, "Signal not found");
+  if (signal.status !== "ACTIVE") throw new ApiError(400, "Signal is already closed");
+
+  const resolvedExitPrice =
+    exitPrice !== undefined && exitPrice !== null && exitPrice !== ""
+      ? toNum(exitPrice)
+      : status === "TARGET_HIT"
+      ? signal.target1
+      : status === "SL_HIT"
+      ? signal.stopLoss
+      : null;
+
+  if (resolvedExitPrice === null || !(resolvedExitPrice >= 0)) {
+    throw new ApiError(400, "Exit price is required");
+  }
+
+  const calc = calculateSignalClose({
+    action: signal.action,
+    entryPrice: signal.entryPrice,
+    exitPrice: resolvedExitPrice,
+  });
+
+  signal.status = status;
+  signal.exitPrice = resolvedExitPrice;
+  signal.closedAt = new Date();
+  signal.points = calc.points;
+  signal.winPoints = calc.winPoints;
+  signal.lossPoints = calc.lossPoints;
+  signal.resultType = calc.resultType;
+  if (proofNote !== undefined) signal.proofNote = String(proofNote).trim();
+  await signal.save();
+
+  const performanceSignals = await AdminSignal.find({ status: { $ne: "ACTIVE" } }).select("status resultType winPoints lossPoints points");
+  const performance = computeSignalPerformance(performanceSignals);
+
+  const io = req.app.get("io");
+  await notifyAllClients({
+    title: `Signal closed: ${status.replace("_", " ")}`,
+    message: `${signal.contract} closed at ${signal.exitPrice}. Points: ${signal.points > 0 ? "+" : ""}${signal.points}`,
+    type: "ADMIN_SIGNAL_CLOSED",
+    meta: { signalId: signal._id, link: "/client/live-signals", severity: signal.points >= 0 ? "success" : "warning" },
+    ioEvent: SOCKET_EVENTS.TRADE_CLOSED,
+    ioPayload: { signal, performance },
+    io,
+  });
+
+  res.json({ signal, performance });
+});
+
+export const uploadSignalProof = asyncHandler(async (req, res) => {
+  const signal = await AdminSignal.findById(req.params.id);
+  if (!signal) throw new ApiError(404, "Signal not found");
+  if (!req.file) throw new ApiError(400, "Proof image file is required");
+
+  // Store local path (served by /uploads static). Can be swapped to Cloudinary URL later.
+  const relativeUrl = `/uploads/proofs/${req.file.filename}`;
+  signal.proofImageUrl = relativeUrl;
+  if (req.body.proofNote !== undefined) signal.proofNote = String(req.body.proofNote).trim();
+  await signal.save();
+
+  res.json({ signal, proofImageUrl: relativeUrl });
+});
+
+export const getSignalsOverview = asyncHandler(async (_req, res) => {
+  const [active, completed, allClosed] = await Promise.all([
+    AdminSignal.find({ status: "ACTIVE" }).sort({ publishedAt: -1 }),
+    AdminSignal.find({ status: { $ne: "ACTIVE" } }).sort({ closedAt: -1 }).limit(20),
+    AdminSignal.find({ status: { $ne: "ACTIVE" } }).select("status resultType winPoints lossPoints points"),
+  ]);
+  const performance = computeSignalPerformance(allClosed);
+  res.json({ active, completed, performance });
+});
