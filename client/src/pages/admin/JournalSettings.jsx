@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../api/axios";
 
 const TYPES = ["MISTAKE_TAG", "DAILY_RULE", "ANNOUNCEMENT", "STRATEGY_TAG"];
@@ -80,14 +80,14 @@ export default function AdminJournalSettings() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs tracking-[0.22em] uppercase text-zinc-500">Admin Panel</p>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-white">Journal Settings</h1>
-        <p className="mt-1 text-sm text-zinc-400">Manage mistake tags, daily rules, strategy tags, and announcements for clients.</p>
+        <p className="text-xs tracking-[0.22em] uppercase text-black/50">Admin Panel</p>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-black">Journal Settings</h1>
+        <p className="mt-1 text-sm text-black/60">Manage mistake tags, daily rules, strategy tags, and announcements for clients.</p>
       </div>
 
       <div className="grid xl:grid-cols-[0.9fr_1.1fr] gap-6">
         <div className="card-pad">
-          <h2 className="text-base font-semibold text-white mb-4">Add Setting</h2>
+          <h2 className="text-base font-semibold text-black mb-4">Add Setting</h2>
           {error && <div className="mb-4 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{error}</div>}
           {notice && <div className="mb-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-200">{notice}</div>}
           <form onSubmit={submit} className="space-y-4">
@@ -118,17 +118,17 @@ export default function AdminJournalSettings() {
 
             {form.type === "DAILY_RULE" && (
               <div className="border border-line rounded-lg p-3 bg-panel2/50">
-                <div className="text-xs uppercase tracking-[0.14em] text-zinc-500 mb-3">Daily Rule Config (optional)</div>
+                <div className="text-xs uppercase tracking-[0.14em] text-black/50 mb-3">Daily Rule Config (optional)</div>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div><label className="label">Max Trades / Day</label><input className="input" type="number" name="maxTradesPerDay" value={form.config.maxTradesPerDay} onChange={onConfigChange} /></div>
-                  <div><label className="label">Max Loss / Day (₹)</label><input className="input" type="number" name="maxLossPerDay" value={form.config.maxLossPerDay} onChange={onConfigChange} /></div>
+                  <div><label className="label">Max Loss / Day (?)</label><input className="input" type="number" name="maxLossPerDay" value={form.config.maxLossPerDay} onChange={onConfigChange} /></div>
                   <div><label className="label">Min Risk:Reward</label><input className="input" type="number" step="0.1" name="minRiskReward" value={form.config.minRiskReward} onChange={onConfigChange} /></div>
                   <div><label className="label">Require Stop Loss</label><select className="select" name="requireStopLoss" value={form.config.requireStopLoss} onChange={onConfigChange}><option value="">Not set</option><option value="true">Yes</option><option value="false">No</option></select></div>
                 </div>
               </div>
             )}
 
-            <label className="inline-flex items-center gap-2 text-sm text-zinc-300">
+            <label className="inline-flex items-center gap-2 text-sm text-black/70">
               <input type="checkbox" name="isActive" checked={form.isActive} onChange={onChange} />
               Active
             </label>
@@ -141,21 +141,21 @@ export default function AdminJournalSettings() {
 
         <div className="card">
           <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-            <h2 className="text-base font-semibold text-white">Existing Settings</h2>
-            <span className="text-xs text-zinc-500">{items.length}</span>
+            <h2 className="text-base font-semibold text-black">Existing Settings</h2>
+            <span className="text-xs text-black/50">{items.length}</span>
           </div>
           <div className="divide-y divide-line/70">
-            {loading ? <div className="p-4 text-sm text-zinc-400">Loading...</div> : items.length === 0 ? <div className="p-4 text-sm text-zinc-500">No settings yet.</div> : items.map((item) => (
+            {loading ? <div className="p-4 text-sm text-black/60">Loading...</div> : items.length === 0 ? <div className="p-4 text-sm text-black/50">No settings yet.</div> : items.map((item) => (
               <div key={item._id} className="p-4 flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="pill border-zinc-600 text-zinc-300 bg-white/5">{item.type}</span>
-                    <span className="text-sm font-medium text-white">{item.label}</span>
-                    {!item.isActive && <span className="text-[11px] text-zinc-500">(inactive)</span>}
+                    <span className="pill border-zinc-600 text-black/70 bg-black/5">{item.type}</span>
+                    <span className="text-sm font-medium text-black">{item.label}</span>
+                    {!item.isActive && <span className="text-[11px] text-black/50">(inactive)</span>}
                   </div>
-                  {item.description && <p className="mt-1 text-sm text-zinc-400">{item.description}</p>}
+                  {item.description && <p className="mt-1 text-sm text-black/60">{item.description}</p>}
                   {item.type === "DAILY_RULE" && (
-                    <div className="mt-2 text-xs text-zinc-500">
+                    <div className="mt-2 text-xs text-black/50">
                       MaxTrades: {item.config?.maxTradesPerDay ?? "-"} | MaxLoss: {item.config?.maxLossPerDay ?? "-"} | MinRR: {item.config?.minRiskReward ?? "-"} | SL Required: {item.config?.requireStopLoss === null || item.config?.requireStopLoss === undefined ? "-" : String(item.config.requireStopLoss)}
                     </div>
                   )}

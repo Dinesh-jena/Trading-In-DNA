@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import TradingViewNifty from "../../components/signals/TradingViewNifty";
 import { formatDateTime, formatPoints } from "../../utils/format";
@@ -7,8 +7,8 @@ import { useSocket } from "../../context/SocketContext";
 const biasStyles = {
   BULLISH: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   BEARISH: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  SIDEWAYS: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  NO_TRADE: "bg-zinc-500/15 text-zinc-300 border-zinc-500/30",
+  SIDEWAYS: "bg-amber-500/15 text-black border-black/20",
+  NO_TRADE: "bg-zinc-500/15 text-black/70 border-zinc-500/30",
 };
 
 function StatusBadge({ status }) {
@@ -16,7 +16,7 @@ function StatusBadge({ status }) {
     ACTIVE: "border-sky-500/30 bg-sky-500/10 text-sky-300",
     TARGET_HIT: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300",
     SL_HIT: "border-rose-500/30 bg-rose-500/10 text-rose-300",
-    CLOSED: "border-zinc-500/30 bg-zinc-500/10 text-zinc-300",
+    CLOSED: "border-zinc-500/30 bg-zinc-500/10 text-black/70",
   };
   return <span className={`pill ${map[status] || map.CLOSED}`}>{status?.replace("_", " ")}</span>;
 }
@@ -78,9 +78,9 @@ export default function LiveSignals() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs tracking-[0.22em] uppercase text-zinc-500">Client Panel</p>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-white">Live Nifty Signals</h1>
-        <p className="mt-1 text-sm text-zinc-400">Live chart, admin bias, and real-time trade signals with transparent results.</p>
+        <p className="text-xs tracking-[0.22em] uppercase text-black/50">Client Panel</p>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-black">Live Nifty Signals</h1>
+        <p className="mt-1 text-sm text-black/60">Live chart, admin bias, and real-time trade signals with transparent results.</p>
       </div>
 
       <div className={`card p-4 sm:p-5 border ${biasStyles[bias?.bias || "NO_TRADE"]}`}>
@@ -100,33 +100,33 @@ export default function LiveSignals() {
       <div className="grid xl:grid-cols-[1.4fr_0.9fr] gap-6">
         <TradingViewNifty symbol="NSE:NIFTY" />
         <div className="card-pad">
-          <h3 className="text-sm font-semibold text-white mb-4">Admin Performance (Nifty F&O)</h3>
+          <h3 className="text-sm font-semibold text-black mb-4">Admin Performance (Nifty F&O)</h3>
           <div className="grid grid-cols-2 gap-3">
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Total Trades</div><div className="mt-1 text-xl font-semibold text-white">{p.totalTrades}</div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Win / Loss %</div><div className="mt-1 text-xl font-semibold"><span className="text-emerald-400">{p.winRate}%</span> <span className="text-zinc-500">/</span> <span className="text-rose-400">{p.lossRate}%</span></div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Win Points</div><div className="mt-1 text-xl font-semibold text-emerald-400">+{p.totalWinPoints}</div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Loss Points</div><div className="mt-1 text-xl font-semibold text-rose-400">-{p.totalLossPoints}</div></div>
-            <div className="bg-panel2 rounded-lg p-3 border border-line/70 col-span-2"><div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">Net Nifty F&O Points</div><div className={`mt-1 text-2xl font-bold ${p.netPoints >= 0 ? "text-emerald-400" : "text-rose-400"}`}>{formatPoints(p.netPoints)}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Total Trades</div><div className="mt-1 text-xl font-semibold text-black">{p.totalTrades}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Win / Loss %</div><div className="mt-1 text-xl font-semibold"><span className="text-emerald-400">{p.winRate}%</span> <span className="text-black/50">/</span> <span className="text-rose-400">{p.lossRate}%</span></div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Win Points</div><div className="mt-1 text-xl font-semibold text-emerald-400">+{p.totalWinPoints}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Loss Points</div><div className="mt-1 text-xl font-semibold text-rose-400">-{p.totalLossPoints}</div></div>
+            <div className="bg-panel2 rounded-lg p-3 border border-line/70 col-span-2"><div className="text-[10px] uppercase tracking-[0.14em] text-black/50">Net Nifty F&O Points</div><div className={`mt-1 text-2xl font-bold ${p.netPoints >= 0 ? "text-emerald-400" : "text-rose-400"}`}>{formatPoints(p.netPoints)}</div></div>
           </div>
-          <p className="mt-4 text-xs text-zinc-500">Points are calculated from admin entry/exit on signal close (BUY: exit-entry, SELL: entry-exit).</p>
+          <p className="mt-4 text-xs text-black/50">Points are calculated from admin entry/exit on signal close (BUY: exit-entry, SELL: entry-exit).</p>
         </div>
       </div>
 
       <div className="grid xl:grid-cols-2 gap-6">
         <div className="card">
           <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-            <h2 className="text-base font-semibold text-white">Active Admin Trades</h2>
-            <span className="text-xs text-zinc-500">{overview.active.length} active</span>
+            <h2 className="text-base font-semibold text-black">Active Admin Trades</h2>
+            <span className="text-xs text-black/50">{overview.active.length} active</span>
           </div>
           <div className="p-4 space-y-3">
-            {loading ? <div className="text-sm text-zinc-400">Loading...</div> : overview.active.length === 0 ? (
-              <div className="text-sm text-zinc-500">No active trade right now. Wait for admin signal.</div>
+            {loading ? <div className="text-sm text-black/60">Loading...</div> : overview.active.length === 0 ? (
+              <div className="text-sm text-black/50">No active trade right now. Wait for admin signal.</div>
             ) : overview.active.map((s) => (
               <div key={s._id} className="rounded-lg border border-line bg-panel2 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-white font-medium">{s.contract}</div>
-                    <div className="text-xs text-zinc-500 mt-1">{formatDateTime(s.publishedAt || s.createdAt)}</div>
+                    <div className="text-black font-medium">{s.contract}</div>
+                    <div className="text-xs text-black/50 mt-1">{formatDateTime(s.publishedAt || s.createdAt)}</div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className={`pill ${s.action === "BUY" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"}`}>{s.action}</span>
@@ -134,12 +134,12 @@ export default function LiveSignals() {
                   </div>
                 </div>
                 <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                  <div><div className="text-zinc-500 text-xs">Entry</div><div className="text-zinc-200">{s.entryPrice}</div></div>
-                  <div><div className="text-zinc-500 text-xs">Stop Loss</div><div className="text-rose-300">{s.stopLoss}</div></div>
-                  <div><div className="text-zinc-500 text-xs">Target 1</div><div className="text-emerald-300">{s.target1}</div></div>
-                  <div><div className="text-zinc-500 text-xs">Target 2</div><div className="text-emerald-300">{s.target2 ?? "-"}</div></div>
+                  <div><div className="text-black/50 text-xs">Entry</div><div className="text-zinc-200">{s.entryPrice}</div></div>
+                  <div><div className="text-black/50 text-xs">Stop Loss</div><div className="text-rose-300">{s.stopLoss}</div></div>
+                  <div><div className="text-black/50 text-xs">Target 1</div><div className="text-emerald-300">{s.target1}</div></div>
+                  <div><div className="text-black/50 text-xs">Target 2</div><div className="text-emerald-300">{s.target2 ?? "-"}</div></div>
                 </div>
-                {s.logicRemarks && <div className="mt-3 text-xs text-zinc-400 leading-relaxed"><span className="text-zinc-500">Logic:</span> {s.logicRemarks}</div>}
+                {s.logicRemarks && <div className="mt-3 text-xs text-black/60 leading-relaxed"><span className="text-black/50">Logic:</span> {s.logicRemarks}</div>}
               </div>
             ))}
           </div>
@@ -147,33 +147,33 @@ export default function LiveSignals() {
 
         <div className="card">
           <div className="px-4 py-3 border-b border-line flex items-center justify-between">
-            <h2 className="text-base font-semibold text-white">Completed Trades & Transparency</h2>
-            <span className="text-xs text-zinc-500">Recent</span>
+            <h2 className="text-base font-semibold text-black">Completed Trades & Transparency</h2>
+            <span className="text-xs text-black/50">Recent</span>
           </div>
           <div className="p-4 space-y-3">
             {overview.completed.length === 0 ? (
-              <div className="text-sm text-zinc-500">No completed trades yet.</div>
+              <div className="text-sm text-black/50">No completed trades yet.</div>
             ) : overview.completed.map((s) => (
               <div key={s._id} className="rounded-lg border border-line bg-panel2 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-white font-medium">{s.contract}</div>
-                    <div className="text-xs text-zinc-500 mt-1">Closed: {formatDateTime(s.closedAt || s.updatedAt)}</div>
+                    <div className="text-black font-medium">{s.contract}</div>
+                    <div className="text-xs text-black/50 mt-1">Closed: {formatDateTime(s.closedAt || s.updatedAt)}</div>
                   </div>
                   <StatusBadge status={s.status} />
                 </div>
                 <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                  <div><div className="text-zinc-500 text-xs">Entry</div><div className="text-zinc-200">{s.entryPrice}</div></div>
-                  <div><div className="text-zinc-500 text-xs">Exit</div><div className="text-zinc-200">{s.exitPrice ?? "-"}</div></div>
-                  <div><div className="text-zinc-500 text-xs">Points</div><div className={s.points >= 0 ? "text-emerald-400 font-medium" : "text-rose-400 font-medium"}>{formatPoints(s.points)}</div></div>
-                  <div><div className="text-zinc-500 text-xs">Result</div><div className="text-zinc-200">{s.resultType}</div></div>
+                  <div><div className="text-black/50 text-xs">Entry</div><div className="text-zinc-200">{s.entryPrice}</div></div>
+                  <div><div className="text-black/50 text-xs">Exit</div><div className="text-zinc-200">{s.exitPrice ?? "-"}</div></div>
+                  <div><div className="text-black/50 text-xs">Points</div><div className={s.points >= 0 ? "text-emerald-400 font-medium" : "text-rose-400 font-medium"}>{formatPoints(s.points)}</div></div>
+                  <div><div className="text-black/50 text-xs">Result</div><div className="text-zinc-200">{s.resultType}</div></div>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3">
-                  <div className="text-xs text-zinc-500">{s.proofNote || ""}</div>
+                  <div className="text-xs text-black/50">{s.proofNote || ""}</div>
                   {s.proofImageUrl ? (
-                    <button onClick={() => setProofModal(s)} className="text-xs text-white underline underline-offset-4">View Proof</button>
+                    <button onClick={() => setProofModal(s)} className="text-xs text-black underline underline-offset-4">View Proof</button>
                   ) : (
-                    <span className="text-xs text-zinc-600">No proof image</span>
+                    <span className="text-xs text-black/40">No proof image</span>
                   )}
                 </div>
               </div>
@@ -187,8 +187,8 @@ export default function LiveSignals() {
           <div className="max-w-5xl w-full bg-panel border border-line rounded-xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
             <div className="px-4 py-3 border-b border-line flex items-center justify-between gap-3">
               <div>
-                <div className="text-sm font-medium text-white">Trade Proof - {proofModal.contract}</div>
-                <div className="text-xs text-zinc-500">{proofModal.status} • {formatPoints(proofModal.points)} pts</div>
+                <div className="text-sm font-medium text-black">Trade Proof - {proofModal.contract}</div>
+                <div className="text-xs text-black/50">{proofModal.status} � {formatPoints(proofModal.points)} pts</div>
               </div>
               <button onClick={() => setProofModal(null)} className="btn-secondary px-3 py-2 text-xs">Close</button>
             </div>

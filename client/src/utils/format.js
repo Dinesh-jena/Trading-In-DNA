@@ -1,4 +1,4 @@
-﻿export const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/api\/?$/, "");
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/api\/?$/, "");
 
 export function formatINR(value) {
   const n = Number(value || 0);
@@ -28,5 +28,5 @@ export function formatDate(value) {
 export function pnlClass(n) {
   if (Number(n) > 0) return "text-emerald-400";
   if (Number(n) < 0) return "text-rose-400";
-  return "text-zinc-300";
+  return "text-black/70";
 }

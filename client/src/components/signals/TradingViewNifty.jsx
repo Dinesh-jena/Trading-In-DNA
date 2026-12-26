@@ -394,7 +394,7 @@ export default function TradingViewNifty({ symbol = "NSE:NIFTY", height = 460 })
       <div className="px-4 py-3 border-b border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-medium text-white">{selected.label} Live Chart</span>
+            <span className="text-sm font-medium text-black">{selected.label} Live Chart</span>
             <span className="pill border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-[10px]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5" />
               {isBrokerLive ? brokerBadge : isNseDirect ? "NSE LIVE*" : "LIVE FEED*"}
@@ -402,14 +402,14 @@ export default function TradingViewNifty({ symbol = "NSE:NIFTY", height = 460 })
           </div>
           {quote ? (
             <div className="mt-1 flex items-center gap-2 text-xs">
-              <span className="text-white font-semibold tabular-nums">{quote.price.toLocaleString("en-IN")}</span>
+              <span className="text-black font-semibold tabular-nums">{quote.price.toLocaleString("en-IN")}</span>
               <span className={`${up ? "text-emerald-400" : "text-rose-400"} tabular-nums`}>
                 {up ? "▲" : "▼"} {Math.abs(quote.change).toFixed(2)} ({Math.abs(quote.changePercent).toFixed(2)}%)
               </span>
-              <span className="text-zinc-500">H {quote.high} · L {quote.low}</span>
+              <span className="text-black/50">H {quote.high} · L {quote.low}</span>
             </div>
           ) : (
-            <div className="text-xs text-zinc-500 mt-1">OHLC chart from market feed</div>
+            <div className="text-xs text-black/50 mt-1">OHLC chart from market feed</div>
           )}
         </div>
 
@@ -421,8 +421,8 @@ export default function TradingViewNifty({ symbol = "NSE:NIFTY", height = 460 })
             {INTERVALS.map((i) => <option key={i.key} value={i.key}>{i.label}</option>)}
           </select>
           <div className="flex rounded-lg border border-line bg-panel2 p-0.5">
-            <button onClick={() => setTab("candles")} className={`px-2.5 py-1 rounded-md text-xs ${tab === "candles" ? "bg-white text-black font-medium" : "text-zinc-400 hover:text-white"}`}>Live Candles</button>
-            <button onClick={() => setTab("tradingview")} className={`px-2.5 py-1 rounded-md text-xs ${tab === "tradingview" ? "bg-white text-black font-medium" : "text-zinc-400 hover:text-white"}`}>TradingView</button>
+            <button onClick={() => setTab("candles")} className={`px-2.5 py-1 rounded-md text-xs ${tab === "candles" ? "bg-white text-black font-medium" : "text-black/60 hover:text-black"}`}>Live Candles</button>
+            <button onClick={() => setTab("tradingview")} className={`px-2.5 py-1 rounded-md text-xs ${tab === "tradingview" ? "bg-white text-black font-medium" : "text-black/60 hover:text-black"}`}>TradingView</button>
           </div>
           {tab === "candles" && <button onClick={() => load()} className="btn-secondary px-2.5 py-1.5 text-xs">Refresh</button>}
         </div>
@@ -431,12 +431,12 @@ export default function TradingViewNifty({ symbol = "NSE:NIFTY", height = 460 })
       {tab === "candles" ? (
         <div className="relative">
           <div className="px-4 py-2 border-b border-line flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-zinc-500">Indicators:</span>
-            <button onClick={() => setShowEma20((v) => !v)} className={`px-2 py-1 rounded border ${showEma20 ? "border-blue-400/40 bg-blue-500/10 text-blue-300" : "border-line text-zinc-400"}`}>EMA 20</button>
-            <button onClick={() => setShowEma50((v) => !v)} className={`px-2 py-1 rounded border ${showEma50 ? "border-amber-400/40 bg-amber-500/10 text-amber-300" : "border-line text-zinc-400"}`}>EMA 50</button>
-            <button onClick={() => setShowVolume((v) => !v)} className={`px-2 py-1 rounded border ${showVolume ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" : "border-line text-zinc-400"}`}>Volume</button>
-            <span className="text-zinc-600">|</span>
-            <span className="text-zinc-500">Level:</span>
+            <span className="text-black/50">Indicators:</span>
+            <button onClick={() => setShowEma20((v) => !v)} className={`px-2 py-1 rounded border ${showEma20 ? "border-blue-400/40 bg-blue-500/10 text-blue-300" : "border-line text-black/60"}`}>EMA 20</button>
+            <button onClick={() => setShowEma50((v) => !v)} className={`px-2 py-1 rounded border ${showEma50 ? "border-amber-400/40 bg-black/5 text-black" : "border-line text-black/60"}`}>EMA 50</button>
+            <button onClick={() => setShowVolume((v) => !v)} className={`px-2 py-1 rounded border ${showVolume ? "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" : "border-line text-black/60"}`}>Volume</button>
+            <span className="text-black/40">|</span>
+            <span className="text-black/50">Level:</span>
             <input
               value={levelInput}
               onChange={(e) => setLevelInput(e.target.value)}
@@ -453,13 +453,13 @@ export default function TradingViewNifty({ symbol = "NSE:NIFTY", height = 460 })
               className="btn-secondary px-2 py-1 text-xs"
             >Add</button>
             {levels.length > 0 && (
-              <button onClick={() => setLevels([])} className="px-2 py-1 text-xs text-zinc-400 hover:text-white">Clear levels</button>
+              <button onClick={() => setLevels([])} className="px-2 py-1 text-xs text-black/60 hover:text-black">Clear levels</button>
             )}
             {levels.slice(-3).map((l) => (
-              <span key={l.price} className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">{l.price}</span>
+              <span key={l.price} className="px-2 py-0.5 rounded bg-black/5 text-black border border-amber-500/20">{l.price}</span>
             ))}
           </div>
-          {loading && !data && <div className="absolute inset-0 z-10 flex items-center justify-center bg-bg/70 text-sm text-zinc-400">Loading chart...</div>}
+          {loading && !data && <div className="absolute inset-0 z-10 flex items-center justify-center bg-bg/70 text-sm text-black/60">Loading chart...</div>}
           {error && <div className="absolute top-14 left-3 right-3 z-10 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">{error}</div>}
           <CandleChart data={data?.bars || []} dataRef={seriesDataRef} height={height} showVolume={showVolume} showEma20={showEma20} showEma50={showEma50} levels={levels} />
         </div>
@@ -467,7 +467,7 @@ export default function TradingViewNifty({ symbol = "NSE:NIFTY", height = 460 })
         <TradingViewEmbed symbol={selected.tv} interval={activeInterval.yahoo} height={height} />
       )}
 
-      <div className="px-4 py-2 border-t border-line flex items-center justify-between text-[11px] text-zinc-500">
+      <div className="px-4 py-2 border-t border-line flex items-center justify-between text-[11px] text-black/50">
         <span>
           {activeRange.intraday
             ? `${isBrokerLive ? (sourceStr.includes("Angel One") ? "Angel One live" : "Upstox live") : "Live feed"} · intraday history limited by source (1m~5D, 5m/15m/30m~1M, 1H~1Y).`
