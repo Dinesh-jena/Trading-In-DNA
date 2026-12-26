@@ -11,6 +11,18 @@ This README documents the full project: features, setup, environment variables, 
 
 ---
 
+## Screenshots (Sensitive Details Hidden/Blurred)
+
+> Note: Dashboard screenshots are intentionally blurred to hide emails, names, referral codes, and other private details.
+
+### Owner Dashboard
+![Owner Dashboard (Blurred)](docs/screenshots/owner-dashboard.png)
+
+### Owner / Admin Detail View
+![Owner Admin Detail (Blurred)](docs/screenshots/owner-admin-detail.png)
+
+---
+
 ## 1) Tech Stack
 
 ### Frontend (Client)
@@ -786,3 +798,4 @@ npm run dev
 Open:
 - App: `http://localhost:5173`
 - Owner Login: `http://localhost:5173/owner-login`
+
