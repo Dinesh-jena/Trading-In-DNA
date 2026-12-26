@@ -11,15 +11,29 @@ This README documents the full project: features, setup, environment variables, 
 
 ---
 
-## Screenshots (Sensitive Details Hidden/Blurred)
+## Screenshots (Privacy Details Hidden/Blurred)
 
-> Note: Dashboard screenshots are intentionally blurred to hide emails, names, referral codes, and other private details.
+> **Privacy note:** All screenshots below are intentionally blurred/pixelated to hide sensitive information (emails, names, referral codes, account details, and other private data).
 
-### Owner Dashboard
-![Owner Dashboard (Blurred)](docs/screenshots/owner-dashboard.png)
+### Owner Panel (Blurred)
 
-### Owner / Admin Detail View
-![Owner Admin Detail (Blurred)](docs/screenshots/owner-admin-detail.png)
+| Owner Dashboard | Admin Detail View |
+|---|---|
+| ![Owner Dashboard (Blurred)](docs/screenshots/owner-dashboard.png) | ![Owner Admin Detail (Blurred)](docs/screenshots/owner-admin-detail.png) |
+
+### Application Screens (Blurred)
+
+| Screen 1 | Screen 2 |
+|---|---|
+| ![App Screenshot 1 (Blurred)](docs/screenshots/app-screenshot-1.png) | ![App Screenshot 2 (Blurred)](docs/screenshots/app-screenshot-2.png) |
+
+| Screen 3 | Screen 4 |
+|---|---|
+| ![App Screenshot 3 (Blurred)](docs/screenshots/app-screenshot-3.png) | ![App Screenshot 4 (Blurred)](docs/screenshots/app-screenshot-4.png) |
+
+| Screen 5 | Screen 6 |
+|---|---|
+| ![App Screenshot 5 (Blurred)](docs/screenshots/app-screenshot-5.png) | ![App Screenshot 6 (Blurred)](docs/screenshots/app-screenshot-6.png) |
 
 ---
 
