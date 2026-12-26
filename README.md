@@ -31,6 +31,10 @@ This README documents the full project: features, setup, environment variables, 
 
 ### Client Screens
 
+| Client Screen A | Client Screen B |
+|---|---|
+| ![Client Screen A](docs/screenshots/client-screen-top-1-v2.png) | ![Client Screen B](docs/screenshots/client-screen-top-2-v2.png) |
+
 | Screen 1 | Screen 2 |
 |---|---|
 | ![App Screenshot 1](docs/screenshots/app-screen-1-v2.png) | ![App Screenshot 2](docs/screenshots/app-screen-2-v2.png) |
