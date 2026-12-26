@@ -19,6 +19,16 @@ This README documents the full project: features, setup, environment variables, 
 |---|---|
 | ![Owner Dashboard](docs/screenshots/owner-dashboard-v2.png) | ![Owner Admin Detail](docs/screenshots/owner-admin-detail-v2.png) |
 
+### Admin Panel
+
+| Admin Screen 1 | Admin Screen 2 |
+|---|---|
+| ![Admin Screen 1](docs/screenshots/admin-screen-1-v2.png) | ![Admin Screen 2](docs/screenshots/admin-screen-2-v2.png) |
+
+| Admin Screen 3 | Admin Screen 4 |
+|---|---|
+| ![Admin Screen 3](docs/screenshots/admin-screen-3-v2.png) | ![Admin Screen 4](docs/screenshots/admin-screen-4-v2.png) |
+
 ### Client Screens
 
 | Screen 1 | Screen 2 |
