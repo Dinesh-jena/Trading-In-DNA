@@ -10,5 +10,6 @@ export function requireRole(...roles) {
   };
 }
 
+export const isOwner = requireRole("owner");
 export const isAdmin = requireRole("admin");
 export const isClient = requireRole("client");

@@ -1,13 +1,27 @@
-import MarketBias from "../models/MarketBias.js";
+﻿import MarketBias from "../models/MarketBias.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { getTickerSnapshot, fetchYahooQuote, fetchChartCandles } from "../services/marketTicker.service.js";
 import { SOCKET_EVENTS } from "../socket/events.js";
-import { createNotificationsForAllClients } from "../services/notification.service.js";
+import Notification from "../models/Notification.js";
+import User from "../models/User.js";
+
+function resolveBiasScopeAdminId(req) {
+  if (req.user?.role === "admin") return String(req.user.id);
+  if (req.user?.role === "client") return req.user.assignedAdminId ? String(req.user.assignedAdminId) : null;
+  if (req.user?.role === "owner") return req.query.adminId ? String(req.query.adminId) : null;
+  return null; // unauthenticated / unknown -> global fallback
+}
 
 export const getCurrentBias = asyncHandler(async (req, res) => {
   const indexName = (req.query.indexName || "NIFTY").toString().toUpperCase();
-  const bias = await MarketBias.findOne({ isCurrent: true, indexName })
+  const adminId = resolveBiasScopeAdminId(req);
+  const q = { isCurrent: true, indexName };
+  if (adminId) q.updatedBy = adminId;
+  // If a logged-in client has no assigned admin, don't leak another admin's bias.
+  if (req.user?.role === "client" && !adminId) return res.json({ bias: null });
+
+  const bias = await MarketBias.findOne(q)
     .sort({ effectiveDate: -1 })
     .populate("updatedBy", "name role");
   res.json({ bias });
@@ -15,7 +29,12 @@ export const getCurrentBias = asyncHandler(async (req, res) => {
 
 export const getBiasHistory = asyncHandler(async (req, res) => {
   const indexName = (req.query.indexName || "NIFTY").toString().toUpperCase();
-  const items = await MarketBias.find({ indexName }).sort({ effectiveDate: -1 }).limit(30)
+  const adminId = resolveBiasScopeAdminId(req);
+  const q = { indexName };
+  if (adminId) q.updatedBy = adminId;
+  if (req.user?.role === "client" && !adminId) return res.json({ items: [] });
+
+  const items = await MarketBias.find(q).sort({ effectiveDate: -1 }).limit(30)
     .populate("updatedBy", "name role");
   res.json({ items });
 });
@@ -26,7 +45,8 @@ export const setBias = asyncHandler(async (req, res) => {
   if (!allowed.includes(bias)) throw new ApiError(400, "Invalid bias value");
 
   const idx = String(indexName).toUpperCase();
-  await MarketBias.updateMany({ isCurrent: true, indexName: idx }, { $set: { isCurrent: false } });
+  // Only flip this admin's own current bias for the index.
+  await MarketBias.updateMany({ isCurrent: true, indexName: idx, updatedBy: req.user.id }, { $set: { isCurrent: false } });
   const doc = await MarketBias.create({
     bias,
     note: String(note || "").trim(),
@@ -38,16 +58,21 @@ export const setBias = asyncHandler(async (req, res) => {
   const populated = await MarketBias.findById(doc._id).populate("updatedBy", "name role");
 
   const io = req.app.get("io");
-  if (io) io.emit(SOCKET_EVENTS.MARKET_BIAS_UPDATED, { bias: populated });
+  if (io) io.to(`admin_room_${req.user.id}`).emit(SOCKET_EVENTS.MARKET_BIAS_UPDATED, { bias: populated });
 
-  // Store notification history for clients (best-effort)
+  // Store notification history for this admin's assigned clients only (best-effort)
   try {
-    await createNotificationsForAllClients({
-      type: "MARKET_BIAS_UPDATED",
-      title: `Market bias updated: ${populated.bias}`,
-      message: populated.note || `Admin ne ${populated.indexName} bias ${populated.bias} set kiya hai.`,
-      meta: { biasId: populated._id, link: "/client/live-signals", severity: "info" },
-    });
+    const clients = await User.find({ role: "client", isActive: true, assignedAdminId: req.user.id }).select("_id");
+    if (clients.length) {
+      await Notification.insertMany(clients.map((c) => ({
+        user: c._id,
+        audience: "USER",
+        type: "MARKET_BIAS_UPDATED",
+        title: `Market bias updated: ${populated.bias}`,
+        message: populated.note || `Admin ne ${populated.indexName} bias ${populated.bias} set kiya hai.`,
+        meta: { biasId: populated._id, adminId: String(req.user.id), link: "/client/live-signals", severity: "info" },
+      })));
+    }
   } catch (e) {
     console.error("Bias notification failed:", e.message);
   }

@@ -10,6 +10,7 @@ import {
   getJournalSummary,
   getMyHabits,
 } from "../controllers/journal.controller.js";
+import { analyzeMyTrades } from "../controllers/aiAnalysis.controller.js";
 
 const router = express.Router();
 
@@ -17,6 +18,7 @@ router.use(verifyToken, isClient);
 
 router.get("/summary", getJournalSummary);
 router.get("/habits", getMyHabits);
+router.post("/ai-analysis", analyzeMyTrades);
 router.post("/", createTrade);
 router.get("/", listTrades);
 router.get("/:id", getTrade);

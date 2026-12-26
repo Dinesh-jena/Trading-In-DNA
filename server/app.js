@@ -9,6 +9,8 @@ import notificationRoutes from "./routes/notification.routes.js";
 import marketRoutes from "./routes/market.routes.js";
 import signalRoutes from "./routes/signal.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import ownerRoutes from "./routes/owner.routes.js";
+import analystRoutes from "./routes/analyst.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -36,6 +38,8 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/market", marketRoutes);
 app.use("/api/signals", signalRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/owner", ownerRoutes);
+app.use("/api/analysts", analystRoutes);
 
 // 404
 app.use((req, res) => {

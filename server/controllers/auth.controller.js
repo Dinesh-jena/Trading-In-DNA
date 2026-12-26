@@ -19,13 +19,21 @@ function safeUser(user) {
     name: user.name,
     email: user.email,
     role: user.role || "client",
+    isActive: user.isActive !== false,
     tradingProfile: user.tradingProfile,
+    assignedAdminId: user.assignedAdminId || null,
+    acquisitionSource: user.acquisitionSource || null,
+    referralCode: user.referralCode || null,
+    commissionRates: user.commissionRates || { referralPercent: 0, organicPercent: 0 },
+    analystProfile: user.analystProfile || { bio: "", tradingStyle: "", sebiRegNo: "" },
     createdAt: user.createdAt,
   };
 }
 
 export const register = asyncHandler(async (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, email, password, referralCode } = req.body;
+  // Referral code can also be passed as query param (?ref=CODE) from signup links.
+  const rawRef = referralCode || req.query?.ref || "";
 
   if (!name || !email || !password) {
     throw new ApiError(400, "Please provide name, email, and password");
@@ -37,13 +45,31 @@ export const register = asyncHandler(async (req, res) => {
   const existing = await User.findOne({ email: String(email).toLowerCase() });
   if (existing) throw new ApiError(409, "An account with this email already exists");
 
+  // Public registration always creates a client. Admin/Owner accounts are not public.
+  let assignedAdminId = null;
+  let acquisitionSource = null;
+  const normalizedRef = String(rawRef || "").trim().toUpperCase();
+  if (normalizedRef) {
+    const admin = await User.findOne({
+      referralCode: normalizedRef,
+      role: "admin",
+      isActive: true,
+    }).select("_id");
+    if (admin) {
+      assignedAdminId = admin._id;
+      acquisitionSource = "referral";
+    }
+    // Invalid/inactive referral code does not block signup; client stays organic/unassigned.
+  }
+
   const hashed = await bcrypt.hash(String(password), 10);
-  // Public registration always creates a client. Admins are created via seed/DB.
   const user = await User.create({
     name: String(name).trim(),
     email: String(email).toLowerCase().trim(),
     password: hashed,
     role: "client",
+    assignedAdminId,
+    acquisitionSource,
   });
 
   const token = signToken(user);
@@ -56,7 +82,7 @@ export const login = asyncHandler(async (req, res) => {
 
   const user = await User.findOne({ email: String(email).toLowerCase() }).select("+password");
   if (!user) throw new ApiError(401, "Invalid email or password");
-  if (!user.isActive) throw new ApiError(403, "Account is disabled");
+  if (!user.isActive) throw new ApiError(403, "You are not authorized");
 
   const isMatch = await bcrypt.compare(String(password), user.password);
   if (!isMatch) throw new ApiError(401, "Invalid email or password");
@@ -84,7 +110,7 @@ export const adminLogin = asyncHandler(async (req, res) => {
   const user = await User.findOne({ email: String(email).toLowerCase() }).select("+password");
   if (!user) throw new ApiError(401, "Invalid admin email or password");
   if (user.role !== "admin") throw new ApiError(403, "This is not an admin account. Use the client login page.");
-  if (!user.isActive) throw new ApiError(403, "Account is disabled");
+  if (!user.isActive) throw new ApiError(403, "You are not authorized");
 
   const isMatch = await bcrypt.compare(String(password), user.password);
   if (!isMatch) throw new ApiError(401, "Invalid admin email or password");
@@ -95,37 +121,28 @@ export const adminLogin = asyncHandler(async (req, res) => {
   res.json({ token: signToken(user), user: safeUser(user) });
 });
 
-/** Admin registration gated by ADMIN_REGISTER_KEY (invite key). */
-export const adminRegister = asyncHandler(async (req, res) => {
-  const { name, email, password, adminKey } = req.body || {};
-  const expectedKey = process.env.ADMIN_REGISTER_KEY;
+/** Owner-only login: separate secret route, owner account is seeded (no public signup). */
+export const ownerLogin = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) throw new ApiError(400, "Please provide email and password");
 
-  if (!expectedKey) {
-    throw new ApiError(403, "Admin registration is disabled. Set ADMIN_REGISTER_KEY on the server.");
-  }
-  if (!keyMatches(adminKey, expectedKey)) {
-    throw new ApiError(403, "Invalid admin registration key");
-  }
-  if (!name || !email || !password) {
-    throw new ApiError(400, "Please provide name, email, and password");
-  }
-  if (String(password).length < 6) {
-    throw new ApiError(400, "Password must be at least 6 characters");
-  }
+  const user = await User.findOne({ email: String(email).toLowerCase() }).select("+password");
+  if (!user) throw new ApiError(401, "Invalid owner email or password");
+  if (user.role !== "owner") throw new ApiError(403, "You are not authorized");
+  if (!user.isActive) throw new ApiError(403, "You are not authorized");
 
-  const normalizedEmail = String(email).toLowerCase().trim();
-  const existing = await User.findOne({ email: normalizedEmail });
-  if (existing) throw new ApiError(409, "An account with this email already exists");
+  const isMatch = await bcrypt.compare(String(password), user.password);
+  if (!isMatch) throw new ApiError(401, "Invalid owner email or password");
 
-  const hashed = await bcrypt.hash(String(password), 10);
-  const user = await User.create({
-    name: String(name).trim(),
-    email: normalizedEmail,
-    password: hashed,
-    role: "admin",
-  });
+  user.lastLoginAt = new Date();
+  await user.save({ validateBeforeSave: false });
 
-  res.status(201).json({ token: signToken(user), user: safeUser(user) });
+  res.json({ token: signToken(user), user: safeUser(user) });
+});
+
+/** Public admin self-registration is disabled. Admins are created by Owner only. */
+export const adminRegister = asyncHandler(async (_req, _res) => {
+  throw new ApiError(403, "Admin self-registration is disabled. Admin accounts are created by the Owner.");
 });
 
 export const me = asyncHandler(async (req, res) => {

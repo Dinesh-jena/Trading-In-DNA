@@ -69,8 +69,10 @@ export function AuthProvider({ children }) {
     return persistSession(data);
   };
 
-  const register = async (name, email, password) => {
-    const { data } = await api.post("/auth/register", { name, email, password });
+  const register = async (name, email, password, referralCode) => {
+    const payload = { name, email, password };
+    if (referralCode) payload.referralCode = referralCode;
+    const { data } = await api.post("/auth/register", payload);
     return persistSession(data);
   };
 
@@ -84,16 +86,37 @@ export function AuthProvider({ children }) {
     return persistSession(data);
   };
 
-  const logout = () => {
+  const ownerLogin = async (email, password) => {
+    const { data } = await api.post("/auth/owner/login", { email, password });
+    return persistSession(data);
+  };
+
+  const logout = (reason) => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setAuthToken(null);
     setToken(null);
     setUser(null);
+    if (reason) {
+      // Stored so the login page can show the message after redirect.
+      sessionStorage.setItem("auth_notice", String(reason));
+    }
   };
 
+  // Instant kick-out: backend/socket can force logout when account is disabled.
+  useEffect(() => {
+    const onForceLogout = (e) => {
+      const reason = e?.detail?.reason || "You are not authorized";
+      logout(reason);
+      // Hard redirect ensures protected route state resets cleanly.
+      window.location.assign("/login");
+    };
+    window.addEventListener("auth:force-logout", onForceLogout);
+    return () => window.removeEventListener("auth:force-logout", onForceLogout);
+  }, []);
+
   const value = useMemo(
-    () => ({ user, token, loading, login, register, adminLogin, adminRegister, logout, isAdmin: user?.role === "admin" }),
+    () => ({ user, token, loading, login, register, adminLogin, adminRegister, ownerLogin, logout, isAdmin: user?.role === "admin", isOwner: user?.role === "owner" }),
     [user, token, loading]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

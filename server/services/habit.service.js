@@ -11,14 +11,18 @@ export async function computeHabitSummary(userId) {
   const trades = await ClientTrade.find({ user: userId }).sort({ tradeDate: -1 }).lean();
   const total = trades.length;
 
+  const hasTag = (t, tag) => {
+    const tags = Array.isArray(t.emotionTags) && t.emotionTags.length ? t.emotionTags : (t.emotionTag ? [t.emotionTag] : []);
+    return tags.includes(tag);
+  };
   const wins = trades.filter((t) => t.outcome === "WIN").length;
   const losses = trades.filter((t) => t.outcome === "LOSS").length;
   const slFollowed = trades.filter((t) => t.followedStopLoss === true).length;
   const slTracked = trades.filter((t) => t.followedStopLoss !== null).length;
-  const ruleFollowed = trades.filter((t) => t.emotionTag === "RULE_FOLLOWED").length;
-  const revenge = trades.filter((t) => t.emotionTag === "REVENGE_TRADE").length;
-  const fomo = trades.filter((t) => t.emotionTag === "FOMO").length;
-  const overtrading = trades.filter((t) => t.emotionTag === "OVERTRADING").length;
+  const ruleFollowed = trades.filter((t) => hasTag(t, "RULE_FOLLOWED")).length;
+  const revenge = trades.filter((t) => hasTag(t, "REVENGE_TRADE")).length;
+  const fomo = trades.filter((t) => hasTag(t, "FOMO")).length;
+  const overtrading = trades.filter((t) => hasTag(t, "OVERTRADING")).length;
   const avgRR = total ? round2(trades.reduce((s, t) => s + (t.riskRewardRatio || 0), 0) / total) : 0;
   const netPnl = round2(trades.reduce((s, t) => s + (t.netPnl || 0), 0));
 
@@ -55,7 +59,7 @@ export async function computeHabitSummary(userId) {
     { key: "STOP_LOSS_DISCIPLINE", label: "Stop-Loss Discipline", category: "GOOD", metric: metrics.stopLossDisciplinePct, format: "pct", goodWhen: (v) => v >= 70, tip: "Har trade mein SL fix rakho." },
     { key: "RISK_REWARD_CONSISTENCY", label: "Risk-Reward Consistency", category: "GOOD", metric: metrics.avgRiskReward, format: "rr", goodWhen: (v) => v >= 1.5, tip: "Minimum 1:1.5 RR aim karo." },
     { key: "RULE_FOLLOWED_RATE", label: "Rule-Followed Trades", category: "GOOD", metric: metrics.ruleFollowedPct, format: "pct", goodWhen: (v) => v >= 60, tip: "Plan ke saath execute karo." },
-    { key: "OVERTRADING", label: "Overtrading", category: "BAD", metric: metrics.overtradeDays, format: "count", badWhen: (v) => v > 0, tip: "Daily trade limit set karo." },
+    { key: "OVERTRADING", label: "Overtrading", category: "BAD", metric: Math.max(metrics.overtradeDays, metrics.overtradingTagCount), format: "count", badWhen: (v) => v > 0, tip: "Daily trade limit set karo." },
     { key: "REVENGE_TRADING", label: "Revenge Trading", category: "BAD", metric: metrics.revengeCount, format: "count", badWhen: (v) => v > 0, tip: "Loss ke baad break lo." },
     { key: "FOMO_ENTRY", label: "FOMO Entries", category: "BAD", metric: metrics.fomoCount, format: "count", badWhen: (v) => v > 0, tip: "Confirmation ke bina entry mat lo." },
   ];
@@ -87,5 +91,26 @@ export async function computeHabitSummary(userId) {
     { key: "OVERTRADING", label: "Overtrading", count: metrics.overtradingTagCount },
   ].filter((m) => m.count > 0).sort((a, b) => b.count - a.count);
 
-  return { metrics, goodHabits, badHabits, topMistakes: mistakeCounts };
+  const badIssues = badHabits
+    .filter((h) => h.status === "issue")
+    .map((h) => ({ ...h, impact: Number(h.value || 0) }))
+    .sort((a, b) => b.impact - a.impact);
+
+  const highlight = mistakeCounts[0]
+    ? {
+        key: mistakeCounts[0].key,
+        label: mistakeCounts[0].label,
+        count: mistakeCounts[0].count,
+        message: `${mistakeCounts[0].label} sabse zyada repeat ho raha hai (${mistakeCounts[0].count} times). Isko control karo.`,
+      }
+    : badIssues[0]
+      ? {
+          key: badIssues[0].key,
+          label: badIssues[0].label,
+          count: badIssues[0].value,
+          message: `${badIssues[0].label} par dhyan do. ${badIssues[0].suggestion}`,
+        }
+      : null;
+
+  return { metrics, goodHabits, badHabits, topMistakes: mistakeCounts, highlight };
 }

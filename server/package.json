@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "seed:admin": "node scripts/seedAdmin.js"
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:owner": "node scripts/seedOwner.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

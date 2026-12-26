@@ -36,20 +36,25 @@ export default function TopNavbar() {
 
   const onLogout = () => { logout(); navigate("/login"); };
   const navLink = ({ isActive }) => `px-3 py-2 rounded-lg text-sm transition ${isActive ? "bg-white/10 text-white" : "text-zinc-400 hover:text-white hover:bg-white/5"}`;
-  const notifPath = user?.role === "admin" ? "/admin" : "/client/notifications";
+  const notifPath = user?.role === "owner" ? "/owner" : user?.role === "admin" ? "/admin" : "/client/notifications";
+  const homePath = user?.role === "owner" ? "/owner" : user?.role === "admin" ? "/admin" : "/client";
 
   return (
     <div className="border-b border-line bg-[#0d1118]/95 backdrop-blur sticky top-0 z-30">
       <div className="px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
-          <Link to={user?.role === "admin" ? "/admin" : "/client"} className="flex items-center gap-2 shrink-0">
+          <Link to={homePath} className="flex items-center gap-2 shrink-0">
             <div className="w-7 h-7 rounded-full border border-white/30 flex items-center justify-center">
               <div className="w-2.5 h-2.5 rounded-full bg-white" />
             </div>
             <span className="font-display text-lg hidden sm:block">Trading <span className="italic text-zinc-300">in</span> DNA</span>
           </Link>
           <nav className="hidden lg:flex items-center gap-1">
-            {user?.role === "admin" ? (
+            {user?.role === "owner" ? (
+              <>
+                <NavLink to="/owner" end className={navLink}>Owner Dashboard</NavLink>
+              </>
+            ) : user?.role === "admin" ? (
               <>
                 <NavLink to="/admin" end className={navLink}>Dashboard</NavLink>
                 <NavLink to="/admin/clients" className={navLink}>Clients</NavLink>
@@ -85,7 +90,11 @@ export default function TopNavbar() {
       </div>
 
       <div className="lg:hidden border-t border-line px-3 py-2 flex gap-1 overflow-x-auto">
-        {user?.role === "admin" ? (
+        {user?.role === "owner" ? (
+          <>
+            <NavLink to="/owner" end className={navLink}>Owner Dashboard</NavLink>
+          </>
+        ) : user?.role === "admin" ? (
           <>
             <NavLink to="/admin" end className={navLink}>Dashboard</NavLink>
             <NavLink to="/admin/clients" className={navLink}>Clients</NavLink>

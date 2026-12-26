@@ -1,36 +1,47 @@
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 import User from "../models/User.js";
 import ClientTrade from "../models/ClientTrade.js";
 import JournalSetting from "../models/JournalSetting.js";
+import CommissionLedger from "../models/CommissionLedger.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { computeHabitSummary } from "../services/habit.service.js";
 import { round2 } from "../utils/calc.js";
 
-export const getDashboardStats = asyncHandler(async (_req, res) => {
-  const [totalUsers, totalClients, activeTradersAgg, tradeAgg] = await Promise.all([
-    User.countDocuments({}),
-    User.countDocuments({ role: "client" }),
-    ClientTrade.distinct("user"),
-    ClientTrade.aggregate([
-      {
-        $group: {
-          _id: null,
-          totalTrades: { $sum: 1 },
-          totalNetPnl: { $sum: "$netPnl" },
-          wins: { $sum: { $cond: [{ $eq: ["$outcome", "WIN"] }, 1, 0] } },
-          losses: { $sum: { $cond: [{ $eq: ["$outcome", "LOSS"] }, 1, 0] } },
-        },
-      },
-    ]),
+function scopedClientMatch(req) {
+  // Admin sees only clients assigned to them. (Owner uses separate /api/owner APIs.)
+  return { role: "client", assignedAdminId: req.user.id };
+}
+
+export const getDashboardStats = asyncHandler(async (req, res) => {
+  const clientMatch = scopedClientMatch(req);
+  const assignedClientIds = await User.find(clientMatch).distinct("_id");
+
+  const [totalClients, tradeAgg] = await Promise.all([
+    User.countDocuments(clientMatch),
+    assignedClientIds.length
+      ? ClientTrade.aggregate([
+          { $match: { user: { $in: assignedClientIds } } },
+          {
+            $group: {
+              _id: null,
+              totalTrades: { $sum: 1 },
+              totalNetPnl: { $sum: "$netPnl" },
+              wins: { $sum: { $cond: [{ $eq: ["$outcome", "WIN"] }, 1, 0] } },
+              losses: { $sum: { $cond: [{ $eq: ["$outcome", "LOSS"] }, 1, 0] } },
+            },
+          },
+        ])
+      : [],
   ]);
 
   const t = tradeAgg[0] || { totalTrades: 0, totalNetPnl: 0, wins: 0, losses: 0 };
   res.json({
     stats: {
-      totalUsers,
+      // Keep existing field names so the admin UI continues to work.
+      totalUsers: totalClients,
       totalClients,
-      activeTraders: activeTradersAgg.length,
+      activeTraders: assignedClientIds.length ? (await ClientTrade.distinct("user", { user: { $in: assignedClientIds } })).length : 0,
       totalTrades: t.totalTrades || 0,
       platformNetPnl: round2(t.totalNetPnl || 0),
       platformWinRate: t.totalTrades ? round2((t.wins / t.totalTrades) * 100) : 0,
@@ -39,24 +50,30 @@ export const getDashboardStats = asyncHandler(async (_req, res) => {
   });
 });
 
-export const getClientsOverview = asyncHandler(async (_req, res) => {
-  const clients = await User.find({ role: "client" }).select("name email createdAt lastLoginAt isActive tradingProfile").lean();
+export const getClientsOverview = asyncHandler(async (req, res) => {
+  const clients = await User.find(scopedClientMatch(req))
+    .select("name email createdAt lastLoginAt isActive tradingProfile assignedAdminId acquisitionSource")
+    .lean();
 
-  const agg = await ClientTrade.aggregate([
-    {
-      $group: {
-        _id: "$user",
-        totalTrades: { $sum: 1 },
-        netPnl: { $sum: "$netPnl" },
-        wins: { $sum: { $cond: [{ $eq: ["$outcome", "WIN"] }, 1, 0] } },
-        losses: { $sum: { $cond: [{ $eq: ["$outcome", "LOSS"] }, 1, 0] } },
-        fomoCount: { $sum: { $cond: [{ $eq: ["$emotionTag", "FOMO"] }, 1, 0] } },
-        revengeCount: { $sum: { $cond: [{ $eq: ["$emotionTag", "REVENGE_TRADE"] }, 1, 0] } },
-        overtradingCount: { $sum: { $cond: [{ $eq: ["$emotionTag", "OVERTRADING"] }, 1, 0] } },
-        slNotFollowed: { $sum: { $cond: [{ $eq: ["$followedStopLoss", false] }, 1, 0] } },
-      },
-    },
-  ]);
+  const clientIds = clients.map((c) => c._id);
+  const agg = clientIds.length
+    ? await ClientTrade.aggregate([
+        { $match: { user: { $in: clientIds } } },
+        {
+          $group: {
+            _id: "$user",
+            totalTrades: { $sum: 1 },
+            netPnl: { $sum: "$netPnl" },
+            wins: { $sum: { $cond: [{ $eq: ["$outcome", "WIN"] }, 1, 0] } },
+            losses: { $sum: { $cond: [{ $eq: ["$outcome", "LOSS"] }, 1, 0] } },
+            fomoCount: { $sum: { $cond: [{ $eq: ["$emotionTag", "FOMO"] }, 1, 0] } },
+            revengeCount: { $sum: { $cond: [{ $eq: ["$emotionTag", "REVENGE_TRADE"] }, 1, 0] } },
+            overtradingCount: { $sum: { $cond: [{ $eq: ["$emotionTag", "OVERTRADING"] }, 1, 0] } },
+            slNotFollowed: { $sum: { $cond: [{ $eq: ["$followedStopLoss", false] }, 1, 0] } },
+          },
+        },
+      ])
+    : [];
   const byUser = new Map(agg.map((a) => [String(a._id), a]));
 
   const items = clients.map((c) => {
@@ -83,7 +100,8 @@ export const getClientDetail = asyncHandler(async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isValidObjectId(id)) throw new ApiError(400, "Invalid client id");
 
-  const client = await User.findOne({ _id: id, role: "client" }).select("-password");
+  // Strict scope: admin can only view their own assigned client.
+  const client = await User.findOne({ _id: id, role: "client", assignedAdminId: req.user.id }).select("-password");
   if (!client) throw new ApiError(404, "Client not found");
 
   const [recentTrades, habits] = await Promise.all([
@@ -152,4 +170,26 @@ export const deleteJournalSetting = asyncHandler(async (req, res) => {
   const item = await JournalSetting.findByIdAndDelete(req.params.id);
   if (!item) throw new ApiError(404, "Setting not found");
   res.json({ success: true });
+});
+
+export const getMyReferralStats = asyncHandler(async (req, res) => {
+  const admin = await User.findById(req.user.id).select("name referralCode referralClicks commissionRates isActive");
+  if (!admin) throw new ApiError(404, "Admin not found");
+
+  const [referralClients, organicClients, ledger] = await Promise.all([
+    User.countDocuments({ role: "client", assignedAdminId: req.user.id, acquisitionSource: "referral" }),
+    User.countDocuments({ role: "client", assignedAdminId: req.user.id, acquisitionSource: "organic" }),
+    CommissionLedger.find({ adminId: req.user.id }).sort({ month: -1 }).limit(24),
+  ]);
+
+  res.json({
+    referralCode: admin.referralCode || null,
+    referralLink: admin.referralCode ? `/signup?ref=${encodeURIComponent(admin.referralCode)}` : null,
+    referralClicks: admin.referralClicks || 0,
+    referralSignups: referralClients,
+    organicClients,
+    totalAssignedClients: referralClients + organicClients,
+    commissionRates: admin.commissionRates || { referralPercent: 0, organicPercent: 0 },
+    ledger,
+  });
 });

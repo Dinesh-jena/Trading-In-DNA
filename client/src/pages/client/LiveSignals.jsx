@@ -27,6 +27,27 @@ export default function LiveSignals() {
   const [overview, setOverview] = useState({ active: [], completed: [], performance: null });
   const [loading, setLoading] = useState(true);
   const [proofModal, setProofModal] = useState(null);
+  const [analystStatus, setAnalystStatus] = useState({ checked: false, assigned: false, available: false, name: "" });
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const me = JSON.parse(localStorage.getItem("user") || "null");
+        const assignedAdminId = me?.assignedAdminId;
+        if (!assignedAdminId) {
+          if (mounted) setAnalystStatus({ checked: true, assigned: false, available: false, name: "" });
+          return;
+        }
+        const { data } = await api.get("/analysts/suggested");
+        const found = (data?.items || []).find((a) => String(a.id) === String(assignedAdminId));
+        if (mounted) setAnalystStatus({ checked: true, assigned: true, available: !!found, name: found?.name || "" });
+      } catch {
+        if (mounted) setAnalystStatus({ checked: true, assigned: !!(JSON.parse(localStorage.getItem("user") || "null")?.assignedAdminId), available: true, name: "" });
+      }
+    })();
+    return () => { mounted = false; };
+  }, []);
 
   const load = async () => {
     try {
@@ -82,6 +103,21 @@ export default function LiveSignals() {
         <h1 className="mt-2 text-2xl sm:text-3xl font-semibold text-white">Live Nifty Signals</h1>
         <p className="mt-1 text-sm text-zinc-400">Live chart, admin bias, and real-time trade signals with transparent results.</p>
       </div>
+
+      {analystStatus.checked && !analystStatus.assigned && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-4 text-sm text-amber-200">
+          <div className="font-medium">No research analyst selected yet.</div>
+          <div className="mt-1 text-amber-100/80">Select an analyst from your dashboard to receive live Nifty signals and market bias updates.</div>
+          <a href="/client" className="inline-block mt-3 text-amber-300 underline">Go to Dashboard & choose analyst</a>
+        </div>
+      )}
+      {analystStatus.checked && analystStatus.assigned && !analystStatus.available && (
+        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-4 text-sm text-rose-200">
+          <div className="font-medium">Your assigned analyst is currently unavailable.</div>
+          <div className="mt-1 text-rose-100/80">Your journal and past history are safe. You can choose another active analyst from the dashboard.</div>
+          <a href="/client" className="inline-block mt-3 text-rose-200 underline">Go to Dashboard & select another analyst</a>
+        </div>
+      )}
 
       <div className={`card p-4 sm:p-5 border ${biasStyles[bias?.bias || "NO_TRADE"]}`}>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

@@ -18,7 +18,17 @@ export function SocketProvider({ children }) {
     setSocket(s);
     s.on('connect', () => setConnected(true));
     s.on('disconnect', () => setConnected(false));
+    // Instant kick-out when Owner disables an account.
+    s.on('force_logout', (payload) => {
+      const reason = payload?.reason || 'You are not authorized';
+      window.dispatchEvent(new CustomEvent('auth:force-logout', { detail: { reason } }));
+    });
+    const onAnalystSelected = () => {
+      try { s.emit('sync_admin_room'); } catch {}
+    };
+    window.addEventListener('analyst:selected', onAnalystSelected);
     return () => {
+      window.removeEventListener('analyst:selected', onAnalystSelected);
       s.close();
       setSocket(null);
       setConnected(false);

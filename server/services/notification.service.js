@@ -30,3 +30,25 @@ export async function getUnreadCount(userId) {
     isRead: false,
   });
 }
+
+export async function createHabitHighlightNotification(userId, highlight) {
+  if (!highlight?.key || !highlight?.message) return null;
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const title = `Habit Alert: ${highlight.label}`;
+  const existing = await Notification.findOne({
+    user: userId,
+    type: "HABIT_ALERT",
+    "meta.key": highlight.key,
+    "meta.dayKey": dayKey,
+  }).lean();
+  if (existing) return existing;
+
+  return Notification.create({
+    user: userId,
+    audience: "USER",
+    type: "HABIT_ALERT",
+    title,
+    message: highlight.message,
+    meta: { key: highlight.key, count: highlight.count, dayKey, severity: "warning", link: "/client" },
+  });
+}

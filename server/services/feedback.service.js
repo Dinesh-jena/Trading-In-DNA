@@ -17,7 +17,7 @@ export async function generateTradeFeedback({ trade, io }) {
   const todaysTrades = await ClientTrade.find({
     user: trade.user,
     tradeDate: { $gte: dayStart, $lte: dayEnd },
-  }).select("netPnl emotionTag followedStopLoss");
+  }).select("netPnl emotionTag emotionTags followedStopLoss");
 
   const tradesTodayCount = todaysTrades.length;
   const dayNetPnl = round2(todaysTrades.reduce((s, t) => s + (t.netPnl || 0), 0));
@@ -28,6 +28,9 @@ export async function generateTradeFeedback({ trade, io }) {
   const positives = [];
   const warnings = [];
 
+  const tags = Array.isArray(trade.emotionTags) && trade.emotionTags.length ? trade.emotionTags : (trade.emotionTag ? [trade.emotionTag] : []);
+  const hasTag = (tag) => tags.includes(tag);
+
   // --- Positive rules ---
   if (trade.followedStopLoss === true) {
     positives.push("Stop-loss discipline follow kiya. Yeh professional habit hai.");
@@ -35,7 +38,7 @@ export async function generateTradeFeedback({ trade, io }) {
   if (trade.riskRewardRatio >= 2) {
     positives.push(`Risk-Reward ${trade.riskRewardRatio}R strong raha. Good trade management.`);
   }
-  if (trade.outcome === "WIN" && trade.emotionTag === "RULE_FOLLOWED") {
+  if (trade.outcome === "WIN" && hasTag("RULE_FOLLOWED")) {
     positives.push("Rule-based execution ke saath winning trade. Consistency banao.");
   }
   if (maxLoss > 0 && dayNetPnl > -Math.abs(maxLoss)) {
@@ -55,13 +58,13 @@ export async function generateTradeFeedback({ trade, io }) {
   if (maxLoss > 0 && dayNetPnl <= -Math.abs(maxLoss)) {
     warnings.push(`Daily max loss limit hit ho gayi (Net P&L: ${dayNetPnl}). Aaj trading stop karna better hai.`);
   }
-  if (trade.emotionTag === "FOMO") {
+  if (hasTag("FOMO")) {
     warnings.push("FOMO tag detect hua. Setup confirm hone se pehle entry mat lo.");
   }
-  if (trade.emotionTag === "REVENGE_TRADE") {
+  if (hasTag("REVENGE_TRADE")) {
     warnings.push("Revenge trade detect hua. Loss ke baad break lo aur plan reset karo.");
   }
-  if (trade.emotionTag === "OVERTRADING") {
+  if (hasTag("OVERTRADING")) {
     warnings.push("Overtrading tag detect hua. Quality setups par focus rakho, quantity par nahi.");
   }
   if (trade.riskRewardRatio > 0 && trade.riskRewardRatio < 1) {

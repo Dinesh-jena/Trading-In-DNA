@@ -2,6 +2,27 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { useSocket } from "../../context/SocketContext";
 
+const IST_TZ = "Asia/Kolkata";
+
+function formatIstDate(d) {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TZ,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  }).format(d);
+}
+
+function formatIstTime(d) {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(d);
+}
+
 const FALLBACK = [
   { key: "NIFTY", label: "NIFTY 50", price: 22450, change: 0, changePercent: 0, isPositive: true },
   { key: "BANKNIFTY", label: "BANK NIFTY", price: 47850, change: 0, changePercent: 0, isPositive: true },
@@ -17,6 +38,12 @@ export default function MarketTicker() {
   const [updatedAt, setUpdatedAt] = useState(null);
   const [mode, setMode] = useState("mock");
   const [source, setSource] = useState("");
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -49,12 +76,8 @@ export default function MarketTicker() {
   const loop = [...items, ...items];
   // Actual exchange quote timestamp (IST), different from our poll time
   const quoteTime = items.map((i) => i.marketTime).filter(Boolean).sort().pop() || null;
-  const istTime = (v) => v
-    ? new Date(v).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false })
-    : "--:--:--";
-  const istDate = (v) => v
-    ? new Date(v).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" })
-    : "-";
+  const istTime = (v) => (v ? formatIstTime(new Date(v)) : "--:--:--");
+  const istDate = (v) => (v ? formatIstDate(new Date(v)) : "-");
 
   return (
     <div className="border-b border-line bg-[#0b0f15]">
@@ -80,13 +103,17 @@ export default function MarketTicker() {
           </div>
         </div>
         <div
-          className="hidden md:flex shrink-0 px-3 h-full items-center gap-2 border-l border-line text-[10px] text-zinc-500"
+          className="shrink-0 px-3 sm:px-4 h-full flex items-center gap-2 sm:gap-3 border-l border-line bg-[#0b0f15] z-10 text-[10px] sm:text-[11px] text-zinc-400"
           title={`${source || mode} | Quote: ${istDate(quoteTime)} ${istTime(quoteTime)} IST | Polled: ${istTime(updatedAt)} IST`}
         >
-          <span className={`px-1.5 py-0.5 rounded border ${mode === "yahoo_live" || mode === "nse_live" || mode === "provider_upstox" || mode === "provider_angelone" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-zinc-600 text-zinc-400 bg-white/5"}`}>
+          <span className={`hidden md:inline-flex px-1.5 py-0.5 rounded border ${mode === "yahoo_live" || mode === "nse_live" || mode === "provider_upstox" || mode === "provider_angelone" ? "border-emerald-500/30 text-emerald-300 bg-emerald-500/10" : "border-zinc-600 text-zinc-400 bg-white/5"}`}>
             {mode === "provider_angelone" ? "ANGEL ONE LIVE" : mode === "provider_upstox" ? "UPSTOX LIVE" : mode === "nse_live" ? "NSE LIVE*" : mode === "yahoo_live" ? "LIVE FEED*" : mode === "mock" ? "DEMO" : mode.toUpperCase()}
           </span>
-          <span className="tabular-nums">Quote {istTime(quoteTime)} IST</span>
+          <div className="flex items-center gap-1.5 sm:gap-2 tabular-nums whitespace-nowrap">
+            <span className="text-zinc-500">{formatIstDate(now)}</span>
+            <span className="text-zinc-200 font-medium">{formatIstTime(now)}</span>
+            <span className="hidden sm:inline text-zinc-500">IST</span>
+          </div>
         </div>
       </div>
     </div>

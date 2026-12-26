@@ -9,12 +9,22 @@ export default function AdminAuthPage({ mode = "login" }) {
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", adminKey: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    const msg = sessionStorage.getItem("auth_notice");
+    if (msg) {
+      setNotice(msg);
+      sessionStorage.removeItem("auth_notice");
+    }
+  }, []);
 
   useEffect(() => {
     setError("");
     setForm((f) => ({ ...f, password: "", confirm: "" }));
   }, [mode]);
 
+  if (user?.role === "owner") return <Navigate to="/owner" replace />;
   if (user?.role === "admin") return <Navigate to="/admin" replace />;
 
   const onChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -125,6 +135,7 @@ export default function AdminAuthPage({ mode = "login" }) {
               : "Enter the server admin key to create a new admin account."}
           </p>
 
+          {notice && <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">{notice}</div>}
           {user?.role === "client" && (
             <div className="mb-5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
               You are currently signed in as a client. Logging in here will switch this browser to your admin session.

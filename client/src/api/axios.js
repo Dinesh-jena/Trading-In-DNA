@@ -21,10 +21,19 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err?.response?.status === 401) {
+    const status = err?.response?.status;
+    const message = err?.response?.data?.message;
+    if (status === 401) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       setAuthToken(null);
+    }
+    // Disabled/kicked-out accounts get 403 "You are not authorized" from backend.
+    if (status === 403 && message === "You are not authorized") {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      setAuthToken(null);
+      window.dispatchEvent(new CustomEvent("auth:force-logout", { detail: { reason: message } }));
     }
     return Promise.reject(err);
   }

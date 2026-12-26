@@ -5,6 +5,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { calculateTradeMetrics } from "../services/pnl.service.js";
 import { generateTradeFeedback } from "../services/feedback.service.js";
 import { computeHabitSummary } from "../services/habit.service.js";
+import { createHabitHighlightNotification } from "../services/notification.service.js";
 import { startOfDay, endOfDay, round2, toNum } from "../utils/calc.js";
 
 function parseTradePayload(body) {
@@ -30,6 +31,9 @@ function parseTradePayload(body) {
     totalCharges: body.totalCharges,
     strategyTag: body.strategyTag?.toString().trim() || "",
     emotionTag: body.emotionTag || "",
+    emotionTags: Array.isArray(body.emotionTags)
+      ? body.emotionTags.map((t) => String(t)).filter(Boolean)
+      : (body.emotionTag ? [String(body.emotionTag)] : []),
     setupQuality: body.setupQuality || "",
     followedStopLoss: typeof body.followedStopLoss === "boolean" ? body.followedStopLoss : null,
     followedPlan: typeof body.followedPlan === "boolean" ? body.followedPlan : null,
@@ -45,6 +49,15 @@ function validateTradePayload(p) {
   if (!["BUY", "SELL"].includes(p.tradeType)) throw new ApiError(400, "tradeType must be BUY or SELL");
   if (!(p.quantity > 0)) throw new ApiError(400, "Quantity must be greater than 0");
   if (!(p.entryPrice >= 0) || !(p.exitPrice >= 0)) throw new ApiError(400, "Entry/Exit price must be valid");
+}
+
+async function maybeNotifyHabitHighlight(userId) {
+  try {
+    const data = await computeHabitSummary(userId);
+    if (data?.highlight) await createHabitHighlightNotification(userId, data.highlight);
+  } catch (e) {
+    console.error("Habit highlight notification failed:", e.message);
+  }
 }
 
 export const createTrade = asyncHandler(async (req, res) => {
@@ -65,6 +78,7 @@ export const createTrade = asyncHandler(async (req, res) => {
   } catch (e) {
     console.error("Feedback generation failed:", e.message);
   }
+  await maybeNotifyHabitHighlight(req.user.id);
 
   const fresh = await ClientTrade.findById(trade._id);
   res.status(201).json({ trade: fresh });
@@ -116,6 +130,7 @@ export const updateTrade = asyncHandler(async (req, res) => {
   } catch (e) {
     console.error("Feedback generation failed:", e.message);
   }
+  await maybeNotifyHabitHighlight(req.user.id);
 
   res.json({ trade: existing });
 });
@@ -150,6 +165,8 @@ export const getJournalSummary = asyncHandler(async (req, res) => {
         totalCharges: { $sum: "$totalCharges" },
         avgRR: { $avg: "$riskRewardRatio" },
         totalPoints: { $sum: "$pointsCaptured" },
+        bestTradePnl: { $max: "$netPnl" },
+        worstTradePnl: { $min: "$netPnl" },
       },
     },
   ]);
@@ -172,6 +189,8 @@ export const getJournalSummary = asyncHandler(async (req, res) => {
     totalCharges: round2(s.totalCharges || 0),
     avgRiskReward: round2(s.avgRR || 0),
     totalPoints: round2(s.totalPoints || 0),
+    bestTradePnl: totalTrades ? round2(s.bestTradePnl || 0) : 0,
+    worstTradePnl: totalTrades ? round2(s.worstTradePnl || 0) : 0,
   };
 
   res.json({ summary });
@@ -179,5 +198,8 @@ export const getJournalSummary = asyncHandler(async (req, res) => {
 
 export const getMyHabits = asyncHandler(async (req, res) => {
   const data = await computeHabitSummary(req.user.id);
+  if (data?.highlight) {
+    try { await createHabitHighlightNotification(req.user.id, data.highlight); } catch (e) { console.error("Habit highlight notify failed:", e.message); }
+  }
   res.json(data);
 });

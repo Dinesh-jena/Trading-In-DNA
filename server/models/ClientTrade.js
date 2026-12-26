@@ -34,6 +34,11 @@ const clientTradeSchema = new mongoose.Schema(
       enum: ["RULE_FOLLOWED", "FOMO", "REVENGE_TRADE", "OVERTRADING", "GREED", "FEAR", "IMPATIENCE", "HESITATION", "OTHER", ""],
       default: "",
     },
+    emotionTags: {
+      type: [String],
+      enum: ["RULE_FOLLOWED", "FOMO", "REVENGE_TRADE", "OVERTRADING", "GREED", "FEAR", "IMPATIENCE", "HESITATION", "OTHER"],
+      default: [],
+    },
     setupQuality: { type: String, enum: ["A", "B", "C", ""], default: "" },
     followedStopLoss: { type: Boolean, default: null },
     followedPlan: { type: Boolean, default: null },

@@ -13,6 +13,9 @@ export function RoleRoute({ role }) {
   const { user, loading } = useAuth();
   if (loading) return <div className="min-h-screen bg-bg text-text flex items-center justify-center">Loading...</div>;
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== role) return <Navigate to={user.role === "admin" ? "/admin" : "/client"} replace />;
+  if (user.role !== role) {
+    const dest = user.role === "owner" ? "/owner" : user.role === "admin" ? "/admin" : "/client";
+    return <Navigate to={dest} replace />;
+  }
   return <Outlet />;
 }

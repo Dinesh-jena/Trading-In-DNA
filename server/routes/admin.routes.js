@@ -9,6 +9,7 @@ import {
   createJournalSetting,
   updateJournalSetting,
   deleteJournalSetting,
+  getMyReferralStats,
 } from "../controllers/admin.controller.js";
 
 const router = express.Router();
@@ -17,6 +18,7 @@ router.use(verifyToken, isAdmin);
 router.get("/stats", getDashboardStats);
 router.get("/clients", getClientsOverview);
 router.get("/clients/:id", getClientDetail);
+router.get("/referral-stats", getMyReferralStats);
 
 router.get("/journal-settings", listJournalSettings);
 router.post("/journal-settings", createJournalSetting);
