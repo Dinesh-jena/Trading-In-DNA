@@ -29,6 +29,10 @@ This README documents the full project: features, setup, environment variables, 
 |---|---|
 | ![Admin Screen 3](docs/screenshots/admin-screen-3-v2.png) | ![Admin Screen 4](docs/screenshots/admin-screen-4-v2.png) |
 
+| Admin Screen 5 | Admin Screen 6 |
+|---|---|
+| ![Admin Screen 5](docs/screenshots/admin-screen-5-v2.png) | ![Admin Screen 6](docs/screenshots/admin-screen-6-v2.png) |
+
 ### Client Screens
 
 | Client Screen A | Client Screen B |
