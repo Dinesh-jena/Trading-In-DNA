@@ -279,21 +279,38 @@ export async function fetchYahooQuote(symbol, { timeoutMs = 5000 } = {}) {
 }
 
 /** OHLC candles for charting (Yahoo Finance chart API). Supports intraday + long history. */
-export async function fetchYahooCandles(symbol, { interval = "1m", range = "1d", timeoutMs = 8000 } = {}) {
+export async function fetchYahooCandles(symbol, { interval = "1m", range = "1d", timeoutMs = 8000, start } = {}) {
   const safe = String(symbol || "^NSEI").trim();
   if (!/^[A-Za-z0-9^._=-]{1,40}$/.test(safe)) throw new Error("Invalid symbol");
   const allowedIntervals = ["1m", "2m", "5m", "15m", "30m", "60m", "90m", "1d", "1wk", "1mo"];
-  const allowedRanges = ["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "10y", "15y", "20y", "25y", "ytd", "max"];
+  const allowedRanges = ["1d", "5d", "7d", "1mo", "3mo", "6mo", "60d", "1y", "2y", "5y", "10y", "15y", "20y", "25y", "ytd", "max"];
   if (!allowedIntervals.includes(interval)) throw new Error("Invalid interval");
   let safeRange = range;
   if (!allowedRanges.includes(safeRange)) throw new Error("Invalid range");
   // Yahoo sometimes downgrades range=max to monthly bars for indices; prefer explicit long range.
-  if (safeRange === "max" && (interval === "1d" || interval === "1wk")) safeRange = "20y";
+  if (safeRange === "max" && (interval === "1d" || interval === "1wk")) safeRange = "25y";
+  const startSec = start ? Math.floor(new Date(start).getTime() / 1000) : null;
 
-  const res = await fetch(
-    `${YAHOO_BASE}${encodeURIComponent(safe)}?interval=${encodeURIComponent(interval)}&range=${encodeURIComponent(safeRange)}`,
-    { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(timeoutMs) }
-  );
+  const buildUrl = (rangeVal, usePeriod = false) => {
+    if (usePeriod && startSec && Number.isFinite(startSec)) {
+      const period2 = Math.floor(Date.now() / 1000);
+      return `${YAHOO_BASE}${encodeURIComponent(safe)}?interval=${encodeURIComponent(interval)}&period1=${startSec}&period2=${period2}`;
+    }
+    return `${YAHOO_BASE}${encodeURIComponent(safe)}?interval=${encodeURIComponent(interval)}&range=${encodeURIComponent(rangeVal)}`;
+  };
+
+  let res = await fetch(buildUrl(safeRange, Boolean(startSec)), { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(timeoutMs) });
+  // Fallback for ranges not accepted by Yahoo for a specific interval.
+  if (!res.ok) {
+    const fallbacks = { "7d": "5d", "60d": "1mo", "3mo": "1mo" };
+    const fb = fallbacks[safeRange];
+    if (fb) {
+      safeRange = fb;
+      res = await fetch(buildUrl(safeRange, false), { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(timeoutMs) });
+    } else if (startSec) {
+      res = await fetch(buildUrl(safeRange, false), { headers: YAHOO_HEADERS, signal: AbortSignal.timeout(timeoutMs) });
+    }
+  }
   if (!res.ok) throw new Error(`Yahoo Finance HTTP ${res.status}`);
 
   const result = jsonOrThrow(await res.json());
@@ -595,7 +612,8 @@ export async function fetchChartCandles(symbol, options = {}) {
   }
 
   // Daily/weekly/monthly or long-range history: Yahoo has reliable EOD history.
-  const yahoo = await fetchYahooCandles(CHART_TO_YAHOO[indexKey] || raw, { interval, range });
+  const start = (interval === "1d" || interval === "1wk" || interval === "1mo") ? "2008-01-01" : undefined;
+  const yahoo = await fetchYahooCandles(CHART_TO_YAHOO[indexKey] || raw, { interval, range, start });
   // Overlay latest live quote on the last candle so the chart feels current.
   if (isIntraday && lastGoodSnapshot?.items && indexKey) {
     const live = lastGoodSnapshot.items.find((i) => i.key === indexKey);

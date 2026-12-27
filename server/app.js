@@ -11,6 +11,7 @@ import signalRoutes from "./routes/signal.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import ownerRoutes from "./routes/owner.routes.js";
 import analystRoutes from "./routes/analyst.routes.js";
+import chartLevelRoutes from "./routes/chartLevel.routes.js";
 import errorHandler from "./middleware/errorHandler.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -40,6 +41,7 @@ app.use("/api/signals", signalRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/owner", ownerRoutes);
 app.use("/api/analysts", analystRoutes);
+app.use("/api/chart-levels", chartLevelRoutes);
 
 // 404
 app.use((req, res) => {

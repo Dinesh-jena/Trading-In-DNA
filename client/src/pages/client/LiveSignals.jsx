@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from "react";
 import api from "../../api/axios";
-import TradingViewNifty from "../../components/signals/TradingViewNifty";
+import NiftyInteractiveChart from "../../components/signals/NiftyInteractiveChart";
 import { formatDateTime, formatPoints } from "../../utils/format";
 import { useSocket } from "../../context/SocketContext";
 
@@ -134,7 +134,7 @@ export default function LiveSignals() {
       </div>
 
       <div className="grid xl:grid-cols-[1.4fr_0.9fr] gap-6">
-        <TradingViewNifty symbol="NSE:NIFTY" />
+        <NiftyInteractiveChart symbol="NSE:NIFTY" />
         <div className="card-pad">
           <h3 className="text-sm font-semibold text-white mb-4">Admin Performance (Nifty F&O)</h3>
           <div className="grid grid-cols-2 gap-3">

@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
@@ -20,9 +20,10 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: false, // optional for Google/Gmail-OTP clients
       minlength: 6,
       select: false,
+      default: null,
     },
     role: {
       type: String,
@@ -32,7 +33,20 @@ const userSchema = new mongoose.Schema(
     },
     isActive: { type: Boolean, default: true, index: true },
     avatarUrl: { type: String, default: "" },
+    avatar: { type: String, default: "" }, // Google profile picture (optional)
     phone: { type: String, trim: true, default: "" },
+    googleId: { type: String, trim: true, default: "", index: true },
+    isEmailVerified: { type: Boolean, default: false },
+    authProvider: {
+      type: String,
+      enum: ["local", "google", "gmail_otp", "both"],
+      default: "local",
+    },
+    authMethods: {
+      type: [String],
+      enum: ["password", "google", "gmail_otp"],
+      default: [],
+    },
     lastLoginAt: { type: Date, default: null },
     tradingProfile: {
       dailyMaxLoss: { type: Number, default: 0 },

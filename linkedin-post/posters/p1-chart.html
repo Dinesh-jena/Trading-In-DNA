@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1400px;height:820px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:#0a0f16;color:#fff}
+  .wrap{width:1400px;height:820px;display:grid;grid-template-columns:860px 540px;background:
+    radial-gradient(circle at 15% 20%, #4ade8022, transparent 28%),
+    radial-gradient(circle at 85% 10%, #7c3aed22, transparent 25%),
+    linear-gradient(135deg,#0a0f16 0%,#0d1320 50%,#0a1018 100%);
+    position:relative;}
+  .left{padding:42px 28px 42px 42px;display:flex;align-items:center;justify-content:center;position:relative}
+  .shot-frame{width:100%;height:700px;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 90px rgba(0,0,0,.55);background:#111827;position:relative}
+  .shot-top{height:42px;background:#121a26;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;padding:0 16px;gap:8px}
+  .d{width:10px;height:10px;border-radius:50%}
+  .d.r{background:#ff5f57} .d.y{background:#febc2e} .d.g{background:#28c840}
+  .url{margin-left:14px;font-size:12px;color:#94a3b8;background:rgba(255,255,255,.05);padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.06)}
+  .shot{width:100%;height:calc(100% - 42px);object-fit:cover;object-position:top left;display:block;filter:saturate(1.05) contrast(1.02)}
+  .tag{position:absolute;left:62px;top:62px;background:#4ade80;color:#04120a;font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 10px 30px #4ade8055}
+  .right{padding:56px 46px 46px 24px;display:flex;flex-direction:column;justify-content:center}
+  .eyebrow{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#9fb0c7;margin-bottom:16px}
+  .name{font-size:54px;line-height:1; font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+  .name span{color:#4ade80}
+  .title{font-size:30px;line-height:1.2;color:#dbe7f5;font-weight:700;margin-bottom:10px}
+  .sub{font-size:15px;line-height:1.7;color:#9fb0c7;margin-bottom:28px;max-width:430px}
+  .points{display:flex;flex-direction:column;gap:14px}
+  .point{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);backdrop-filter: blur(4px)}
+  .dot{width:12px;height:12px;border-radius:50%;background:#4ade80;margin-top:6px;box-shadow:0 0 0 5px #4ade8022;flex:0 0 12px}
+  .pt{font-size:16px;font-weight:700;color:#f3f7fb;line-height:1.35;margin-bottom:3px}
+  .pd{font-size:12px;line-height:1.6;color:#9fb0c7}
+  .footer{margin-top:24px;font-size:12px;color:#7f93aa;letter-spacing:.08em;text-transform:uppercase}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="left">
+      <div class="shot-frame">
+        <div class="shot-top"><div class="d r"></div><div class="d y"></div><div class="d g"></div><div class="url">trading-in-dna.app</div></div>
+        <img class="shot" src="chart.png" />
+      </div>
+      <div class="tag">Live Chart</div>
+    </div>
+    <div class="right">
+      <div class="eyebrow">Trading In DNA</div>
+      <div class="name">Trading <span>in</span> DNA</div>
+      <div class="title">Nifty 50 Live Chart</div>
+      <div class="sub">A custom live market view built for real-time trading analysis and signal-based decisions.</div>
+      <div class="points"><div class="point"><div class="dot"></div><div><div class="pt">Live Nifty 50 chart plotted on the website</div><div class="pd">Real-time chart view integrated directly inside the platform.</div></div></div>
+<div class="point"><div class="dot"></div><div><div class="pt">Built for fast market reading</div><div class="pd">Helps traders track movement and plan entries with better clarity.</div></div></div>
+<div class="point"><div class="dot"></div><div><div class="pt">Connected with live signal workflow</div><div class="pd">Chart view supports the same platform where signals and bias are published.</div></div></div>
+<div class="point"><div class="dot"></div><div><div class="pt">Custom platform experience</div><div class="pd">Designed specifically for the Trading In DNA workflow, not a generic embed-only page.</div></div></div></div>
+      <div class="footer">Built as a custom MERN real-time trading platform</div>
+    </div>
+  </div>
+</body>
+</html>
