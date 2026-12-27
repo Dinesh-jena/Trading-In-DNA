@@ -1,4 +1,4 @@
-﻿let _nodemailer = null;
+let _nodemailer = null;
 async function getNodemailer() {
   if (_nodemailer) return _nodemailer;
   try { _nodemailer = (await import("nodemailer")).default; return _nodemailer; }
@@ -7,6 +7,9 @@ async function getNodemailer() {
 
 function hasSmtpConfig() {
   return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+}
+function hasBrevoConfig() {
+  return Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
 }
 
 function buildTemplate({ code, purpose, name }) {
@@ -31,21 +34,44 @@ function buildTemplate({ code, purpose, name }) {
             </div>
             <p style="margin:0;font-size:13px;line-height:1.7;color:#64748b;">If you did not request this, ignore this email. Never share this code.</p>
           </div>
-          <div style="padding:16px 28px;border-top:1px solid #e2e8f0;background:#ffffff;font-size:12px;color:#64748b;">Trading DNA • Secure verification</div>
+          <div style="padding:16px 28px;border-top:1px solid #e2e8f0;background:#ffffff;font-size:12px;color:#64748b;">Trading DNA - Secure verification</div>
         </div>
       </div>`,
   };
 }
 
-export async function sendGmailOtp({ to, code, purpose = "login", name = "" }) {
-  const content = buildTemplate({ code, purpose, name });
-  if (!hasSmtpConfig()) {
-    if ((process.env.NODE_ENV || "development") !== "production") {
-      console.log(`[DEV GMAIL OTP] to=${to} purpose=${purpose} code=${code}`);
-      return { delivered: false, dev: true };
-    }
-    throw new Error("Email service not configured (GMAIL_USER / GMAIL_APP_PASSWORD missing)");
+function parseFrom(value) {
+  const raw = String(value || "").trim();
+  const m = raw.match(/^(.*)<([^>]+)>$/);
+  if (m) return { name: m[1].trim().replace(/^"|"$/g, ""), email: m[2].trim() };
+  return { name: "Trading DNA", email: raw };
+}
+
+async function sendViaBrevo({ to, content }) {
+  const sender = parseFrom(process.env.EMAIL_FROM);
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "accept": "application/json",
+      "content-type": "application/json",
+      "api-key": process.env.BREVO_API_KEY,
+    },
+    body: JSON.stringify({
+      sender,
+      to: [{ email: to }],
+      subject: content.subject,
+      htmlContent: content.html,
+      textContent: content.text,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Brevo email failed (${res.status}): ${body.slice(0, 200)}`);
   }
+  return { delivered: true, dev: false, provider: "brevo" };
+}
+
+async function sendViaSmtp({ to, content }) {
   const nodemailer = await getNodemailer();
   if (!nodemailer) throw new Error("nodemailer package is not installed. Run npm install in server.");
   const transporter = nodemailer.createTransport({
@@ -61,5 +87,20 @@ export async function sendGmailOtp({ to, code, purpose = "login", name = "" }) {
     from: process.env.EMAIL_FROM || `"Trading DNA" <${process.env.GMAIL_USER}>`,
     to, subject: content.subject, text: content.text, html: content.html,
   });
-  return { delivered: true, dev: false };
+  return { delivered: true, dev: false, provider: "smtp" };
+}
+
+export async function sendGmailOtp({ to, code, purpose = "login", name = "" }) {
+  const content = buildTemplate({ code, purpose, name });
+
+  // Prefer HTTPS email API on cloud hosts (Render often blocks SMTP).
+  if (hasBrevoConfig()) return sendViaBrevo({ to, content });
+
+  if (hasSmtpConfig()) return sendViaSmtp({ to, content });
+
+  if ((process.env.NODE_ENV || "development") !== "production") {
+    console.log(`[DEV GMAIL OTP] to=${to} purpose=${purpose} code=${code}`);
+    return { delivered: false, dev: true, provider: "console" };
+  }
+  throw new Error("Email service not configured. Set BREVO_API_KEY+EMAIL_FROM (recommended on Render) or GMAIL_USER+GMAIL_APP_PASSWORD.");
 }
