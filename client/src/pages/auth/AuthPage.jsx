@@ -261,7 +261,7 @@ export default function AuthPage({ mode = "login" }) {
           )}
 
           <div className="mt-6 text-sm text-zinc-400">{isLogin ? (<>New here? <Link to={`/register${location.search || ""}`} className="text-white underline underline-offset-4">Create an account</Link></>) : (<>Already a member? <Link to="/login" className="text-white underline underline-offset-4">Sign in</Link></>)}</div>
-          <div className="mt-8 pt-5 border-t border-line flex items-center justify-between gap-3"><p className="text-xs text-zinc-500 leading-relaxed">Built with MERN. Sessions are secured with JWT.</p><Link to="/admin/login" className="text-xs text-zinc-300 hover:text-white underline underline-offset-4 shrink-0">Admin Portal �+'</Link></div>
+          <div className="mt-8 pt-5 border-t border-line flex items-center justify-end gap-3"><Link to="/admin/login" className="text-xs text-zinc-300 hover:text-white underline underline-offset-4 shrink-0">Admin Portal �+'</Link></div>
         </div>
       </div>
     </div>
